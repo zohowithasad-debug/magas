@@ -19,13 +19,13 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
 
 WORKDIR /var/www
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+RUN composer install --no-scripts --no-autoloader --prefer-dist --no-interaction
 COPY . .
 COPY --from=assets /app/public/build ./public/build
-RUN composer dump-autoload --optimize --no-dev \
+RUN composer dump-autoload --optimize \
     && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache database \
     && chmod -R 777 storage bootstrap/cache database
 
 ENV APP_ENV=production APP_DEBUG=false DB_CONNECTION=sqlite DB_DATABASE=/var/www/database/database.sqlite
 EXPOSE 10000
-CMD ["sh", "-c", "touch $DB_DATABASE && php artisan migrate:fresh --seed --force && php artisan storage:link || true; php artisan config:cache && php artisan route:cache && php artisan view:cache && php -S 0.0.0.0:${PORT:-10000} -t public"]
+CMD ["sh", "-c", "export APP_KEY=\"base64:$(php -r 'echo base64_encode(hash(\"sha256\", getenv(\"APP_KEY\"), true));')\"; touch $DB_DATABASE && php artisan migrate:fresh --seed --force && php artisan storage:link || true; php artisan config:cache && php artisan route:cache && php artisan view:cache && php -S 0.0.0.0:${PORT:-10000} -t public"]
