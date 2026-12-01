@@ -23,10 +23,10 @@ services:
       - key: LOG_CHANNEL
         value: stderr
       - key: ADMIN_EMAIL
-        sync: false
+        value: admin@magas.test
       - key: ADMIN_PASSWORD
-        sync: false
+        generateValue: true
       - key: TEST_USER_EMAIL
-        sync: false
+        value: tester@magas.test
       - key: TEST_USER_PASSWORD
-        sync: false
+        generateValue: true
