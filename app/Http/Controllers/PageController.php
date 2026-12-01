@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers;
+
+class PageController extends Controller
+{
+    public function home()
+    {
+        $ads = fn (string $type, int $n = 3) => \App\Models\Ad::published()
+            ->with(['country', 'state', 'city', 'category', 'industry'])
+            ->where('type', $type)->latest()->take($n)->get();
+
+        return view('pages.home', [
+            'smes' => $ads('sme', 8),
+            'proPremium' => $ads('pro_premium'),
+            'proStandard' => $ads('pro_standard'),
+            'classifieds' => $ads('classified', 4),
+            'opportunities' => \App\Models\Opportunity::with(['category', 'industry', 'country'])->where('status', 'published')->latest()->take(4)->get(),
+            'whitepapers' => \App\Models\Post::with(['category', 'city'])->where('status', 'published')->where('kind', 'whitepaper')->latest('published_at')->take(4)->get(),
+            'clients' => \App\Models\NetworkMember::where('type', 'client')->orderBy('sort')->orderBy('name')->take(6)->get(),
+            'partners' => \App\Models\NetworkMember::where('type', 'partner')->orderBy('sort')->orderBy('name')->take(6)->get(),
+            'networkCounts' => \App\Models\NetworkMember::selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type'),
+            'blogs' => \App\Models\Post::where('status', 'published')->where('kind', 'blog')->latest('published_at')->take(3)->get(),
+            'categories' => \App\Models\Category::orderBy('name')->get(),
+            'industries' => \App\Models\Industry::orderBy('name')->get(),
+            'packages' => \App\Models\ServicePackage::where('tier', 'package')->orderBy('name')->take(4)->get(),
+            'countries' => \App\Models\Country::orderBy('name')->get(),
+        ]);
+    }
+
+    public function section(string $slug)
+    {
+        $title = config("magas.sections.$slug");
+        abort_unless($title, 404);
+
+        return view('pages.section', compact('slug', 'title'));
+    }
+
+    /** Display names for service slugs whose title-cased slug would read badly. */
+    private const SERVICE_NAMES = [
+        'oil-gas' => 'Oil and gas', 'kyc-credit-check' => 'KYC and credit check', 'travel-tourism' => 'Travel and tourism',
+        'business-plan-writing' => 'Business plan writing', 'media-and-pr' => 'Media and PR',
+    ];
+
+    private const SERVICE_ICONS = [
+        'accounting' => 'calculator', 'auditing' => 'shield', 'kyc-credit-check' => 'shield', 'insurance' => 'shield',
+        'content-development' => 'pen', 'business-plan-writing' => 'file', 'feasibility-studies' => 'file', 'intellectual-property' => 'award',
+        'manpower-supply' => 'users', 'education' => 'users', 'multilingual-translation' => 'globe', 'travel-tourism' => 'globe',
+        'advertising' => 'megaphone', 'media' => 'megaphone', 'real-estate' => 'store', 'trading' => 'box',
+    ];
+
+    public function service(string $slug)
+    {
+        abort_unless(in_array($slug, config('magas.services'), true), 404);
+        $name = self::SERVICE_NAMES[$slug] ?? str($slug)->replace('-', ' ')->ucfirst()->toString();
+        $content = config("content.services.$slug");
+
+        // No extracted content yet: keep the old placeholder rather than a broken page.
+        if (! $content) {
+            return view('pages.section', ['slug' => $slug, 'title' => $name]);
+        }
+
+        return view('pages.service', [
+            'slug' => $slug, 'name' => $name, 'content' => $content,
+            'icon' => self::SERVICE_ICONS[$slug] ?? 'briefcase',
+        ]);
+    }
+
+    // Keeps the live URL shape: /ad/{country}/{state}/{city}/{slug}/{id}
+    public function listing(string $country, string $state, string $city, string $slug, int $id)
+    {
+        $title = str($slug)->replace('-', ' ')->title();
+
+        return view('pages.listing', compact('country', 'state', 'city', 'slug', 'id', 'title'));
+    }
+
+    public function post(string $slug)
+    {
+        $title = str($slug)->replace('-', ' ')->title();
+
+        return view('pages.section', ['slug' => "blog/$slug", 'title' => $title]);
+    }
+}

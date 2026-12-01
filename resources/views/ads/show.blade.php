@@ -1,0 +1,106 @@
+@php
+    $page = config('content.listing_pages.'.$ad->type);
+    $sectionPath = ['sme' => 'sme', 'classified' => 'classifieds-general', 'job' => 'classifieds-jobs', 'pro_standard' => 'pro-standard', 'pro_premium' => 'pro-premium'][$ad->type] ?? 'classifieds-general';
+    $place = collect([$ad->city?->name, $ad->state?->name, $ad->country->name])->filter()->unique()->implode(', ');
+@endphp
+<x-public-layout :title="$ad->title" :description="\Illuminate\Support\Str::limit($ad->description, 150)">
+    <x-ui.breadcrumb :items="[['Home', url('/')], [$ad->typeLabel().'s', url($sectionPath)], [$ad->title, null]]" />
+
+    <div class="grid gap-8 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+            {{-- Profile header --}}
+            <header class="panel overflow-hidden !p-0">
+                @php
+                    $initials = collect(preg_split('/[\s,&]+/', trim($ad->title)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+                    $tone = 'opp-tone-'.(crc32($ad->title) % 4);
+                @endphp
+                <div class="relative">
+                    <div class="opp-cover {{ $tone }} !h-28 sm:!h-36">
+                        <div class="relative z-10 flex items-start justify-between gap-2 p-4">
+                            <x-ui.badge class="!bg-white/15 !text-white !ring-white/25 backdrop-blur-md">{{ $ad->typeLabel() }}</x-ui.badge>
+                            @if ($ad->is_featured)<span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm">Featured</span>@endif
+                        </div>
+                    </div>
+                    <span aria-hidden="true" class="opp-mark absolute bottom-0 start-6 z-20 flex size-16 translate-y-1/2 items-center justify-center rounded-panel border border-white/60 bg-white font-display text-2xl font-bold text-ink-900 shadow-[0_16px_30px_-14px_rgb(22_29_69/0.65)]">{{ $initials }}</span>
+                </div>
+                <div class="flex flex-wrap items-start gap-5 px-6 pb-6 pt-12">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap gap-2">
+                            @if ($ad->industry)<x-ui.badge>{{ $ad->industry->name }}</x-ui.badge>@endif
+                            @if ($ad->category)<x-ui.badge>{{ $ad->category->name }}</x-ui.badge>@endif
+                        </div>
+                        <h1 class="mt-2 text-display-lg">{{ $ad->title }}</h1>
+                        <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-600">
+                            <span class="flex items-center gap-1"><x-ui.icon name="pin" class="size-4" />{{ $place }}</span>
+                            <span class="flex items-center gap-1"><x-ui.icon name="eye" class="size-4" />{{ number_format($ad->views) }} views</span>
+                            <span>Reference: MAGAS-{{ $ad->id }}</span>
+                        </p>
+                    </div>
+                    <div class="flex gap-2" x-data="{ copied: false }">
+                    <form method="post" action="{{ route('ads.favorite', $ad) }}">@csrf
+                        <button class="btn btn-secondary btn-sm" aria-pressed="{{ $isFavorite ? 'true' : 'false' }}"><span class="{{ $isFavorite ? 'text-brand-600' : '' }}" aria-hidden="true">{{ $isFavorite ? '♥' : '♡' }}</span> {{ $isFavorite ? 'Saved' : 'Favorite' }}</button>
+                    </form>
+                    <button type="button" class="btn btn-secondary btn-sm" @click="navigator.share ? navigator.share({ title: @js($ad->title), url: location.href }) : (navigator.clipboard.writeText(location.href), copied = true, setTimeout(() => copied = false, 1800))"><span x-text="copied ? 'Link copied' : 'Share'">Share</span></button>
+                </div>
+            
+                </div>
+            </header>
+
+            <section class="panel mt-6 p-6">
+                <h2 class="text-display-sm">About</h2>
+                <div class="mt-3 max-w-prose whitespace-pre-line leading-7 text-ink-800">{{ $ad->description }}</div>
+            </section>
+
+            <div class="mt-6 flex items-center justify-between gap-3">
+                @if ($previous)<x-ui.button variant="secondary" size="sm" :href="$previous->url()"><x-ui.icon name="chevron-left" class="size-4" />Back</x-ui.button>@else<span></span>@endif
+                @if ($next)<x-ui.button variant="secondary" size="sm" :href="$next->url()">Next<x-ui.icon name="chevron-right" class="size-4" /></x-ui.button>@endif
+            </div>
+        </div>
+
+        <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            <x-ui.card>
+                <h2 class="text-display-sm">Get in touch</h2>
+                @auth
+                    <dl class="mt-3 space-y-2 text-sm">
+                        @if ($ad->contact_email)<div><dt class="text-ink-500">Email</dt><dd><a class="text-brand-700 underline" href="mailto:{{ $ad->contact_email }}">{{ $ad->contact_email }}</a></dd></div>@endif
+                        @if ($ad->contact_phone)<div><dt class="text-ink-500">Phone</dt><dd>{{ $ad->contact_phone }}</dd></div>@endif
+                        @if ($ad->website)<div><dt class="text-ink-500">Website</dt><dd><a class="text-brand-700 underline" href="{{ $ad->website }}" rel="nofollow noopener" target="_blank">{{ $ad->website }}</a></dd></div>@endif
+                        @unless ($ad->contact_email || $ad->contact_phone || $ad->website)<p class="text-ink-500">No contact details were given.</p>@endunless
+                    </dl>
+                @else
+                    <p class="mt-3 text-sm text-ink-600">Log in to view the company details.</p>
+                    <x-ui.button :href="route('login')" class="mt-4 w-full"><x-ui.icon name="user" class="size-4" />Log in to view details</x-ui.button>
+                    <p class="mt-2 text-center text-xs text-ink-500">No account? <a class="underline" href="{{ route('register') }}">Sign up free</a></p>
+                @endauth
+            </x-ui.card>
+
+            <x-ui.card>
+                <h2 class="text-display-sm">Quick enquiry</h2>
+                <div class="mt-4"><x-flash /><x-lead-form :action="url('enquiry-store')" type="ad" :id="$ad->id" button="Send enquiry" /></div>
+            </x-ui.card>
+
+            <x-ui.card>
+                <h2 class="text-display-sm">Location</h2>
+                <p class="mt-2 flex items-center gap-1.5 text-sm text-ink-700"><x-ui.icon name="pin" class="size-4" />{{ $place }}</p>
+            </x-ui.card>
+
+            <details class="panel p-4 text-sm" x-data>
+                <summary class="cursor-pointer font-medium text-ink-700">Report this listing</summary>
+                <form method="post" action="{{ url('enquiry-store') }}" class="mt-3 space-y-3">@csrf
+                    <input type="hidden" name="type" value="ad"><input type="hidden" name="id" value="{{ $ad->id }}"><input type="hidden" name="source" value="report">
+                    <x-ui.field name="name" label="Your name" :required="true" />
+                    <x-ui.field name="email" label="Email" type="email" :required="true" />
+                    <x-ui.field name="message" label="What is wrong with this listing?" type="textarea" :required="true" rows="3" />
+                    <x-ui.button type="submit" variant="secondary" class="w-full">Send report</x-ui.button>
+                </form>
+            </details>
+        </aside>
+    </div>
+
+    @if ($similar->isNotEmpty())
+        <section class="mt-14">
+            <h2 class="text-display-md">Similar ads</h2>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">@foreach ($similar as $s)<x-ui.listing-card :ad="$s" />@endforeach</div>
+        </section>
+    @endif
+</x-public-layout>
