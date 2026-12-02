@@ -4,7 +4,7 @@
     <section class="space-y-4">
         <h2 class="text-display-md">Colour</h2>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            @foreach (['brand-500' => 'Brand pink: actions only', 'ink-900' => 'Ink: text, header', 'paper' => 'Paper: page', 'verified' => 'Verified', 'pending' => 'Pending'] as $c => $label)
+            @foreach (['brand-500' => 'Brand blue: actions only', 'ink-900' => 'Ink: text, header', 'paper' => 'Paper: page', 'verified' => 'Verified', 'pending' => 'Pending'] as $c => $label)
                 <div class="panel overflow-hidden">
                     <div class="h-16 bg-{{ $c }}"></div>
                     <p class="p-3 text-xs"><strong>{{ $c }}</strong><br>{{ $label }}</p>

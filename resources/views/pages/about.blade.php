@@ -79,7 +79,7 @@
         <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($a['audiences'] as [$who, $icon, $what])
                 <li class="panel p-5">
-                    <span class="flex size-11 items-center justify-center rounded-panel bg-gradient-to-br from-ink-700 to-ink-950 text-white shadow-[0_10px_20px_-10px_rgb(233_32_92/0.7)] ring-1 ring-brand-500/40"><x-ui.icon :name="$icon" class="size-5" /></span>
+                    <span class="flex size-11 items-center justify-center rounded-panel bg-gradient-to-br from-ink-700 to-ink-950 text-white shadow-[0_10px_20px_-10px_rgb(70_90_205/0.7)] ring-1 ring-brand-500/40"><x-ui.icon :name="$icon" class="size-5" /></span>
                     <h3 class="mt-4 font-display text-display-sm">{{ $who }}</h3>
                     <p class="mt-1 text-sm leading-6 text-ink-700">{{ $what }}</p>
                 </li>

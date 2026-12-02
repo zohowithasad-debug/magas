@@ -22,11 +22,11 @@ export default {
                 'out-strong': 'cubic-bezier(0.23, 1, 0.32, 1)',
                 'in-out-strong': 'cubic-bezier(0.77, 0, 0.175, 1)',
             },
-            // Design tokens. Pink is the client's brand: use it for actions and key state only.
+            // Design tokens. Blue (the live site's action blue, #465acd) is the brand: use it for actions and key state only.
             colors: {
                 brand: {
-                    50: '#fff1f5', 100: '#ffe0ea', 200: '#ffc2d4', 300: '#ff94b2', 400: '#fb5a88',
-                    500: '#e9205c', 600: '#c8134b', 700: '#a50f3f', 800: '#850f37', 900: '#5c0a26',
+                    50: '#f1f3fd', 100: '#e2e6fa', 200: '#c5cdf4', 300: '#98a6ea', 400: '#6c7ede',
+                    500: '#465acd', 600: '#3747b0', 700: '#2d3a8f', 800: '#252f73', 900: '#1b2255',
                 },
                 ink: {
                     50: '#f2f4fa', 100: '#e4e8f3', 200: '#c9d0e4', 300: '#9aa6c8', 400: '#6c7aa6',
@@ -44,7 +44,7 @@ export default {
             boxShadow: {
                 // Hard offset instead of a soft grey blur: reads as a printed card lifting off the page.
                 stamp: '0 18px 40px -16px rgba(22,29,69,.5), 0 0 0 1px rgba(22,29,69,.08)',
-                'stamp-brand': '0 10px 28px -8px rgba(233,32,92,.75), 0 0 0 1px rgba(233,32,92,.35)',
+                'stamp-brand': '0 10px 28px -8px rgba(70,90,205,.75), 0 0 0 1px rgba(70,90,205,.35)',
             },
             fontSize: {
                 // Type scale (size / line-height / tracking)

@@ -138,7 +138,7 @@
             <ul x-show="tab === @js($name)" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="tabpanel" class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-5">
                 @forelse ($items as [$label, $icon, $path, $badge])
                     <li><a href="{{ url($path) }}" class="group flex w-28 flex-col items-center gap-2 text-center">
-                        <span class="relative flex size-[72px] items-center justify-center rounded-[18px] bg-ink-900 text-white transition-[transform,box-shadow,background-color] duration-200 ease-out-strong group-hover:-translate-y-1 group-hover:bg-brand-500 group-hover:shadow-[0_14px_24px_-12px_rgb(233_32_92/0.7)] group-active:scale-95"><x-ui.icon :name="$icon" class="size-8" />@if ($badge)<span class="absolute end-1 top-1 rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">{{ $badge }}</span>@endif</span>
+                        <span class="relative flex size-[72px] items-center justify-center rounded-[18px] bg-ink-900 text-white transition-[transform,box-shadow,background-color] duration-200 ease-out-strong group-hover:-translate-y-1 group-hover:bg-brand-500 group-hover:shadow-[0_14px_24px_-12px_rgb(70_90_205/0.7)] group-active:scale-95"><x-ui.icon :name="$icon" class="size-8" />@if ($badge)<span class="absolute end-1 top-1 rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">{{ $badge }}</span>@endif</span>
                         <span class="text-sm font-medium text-ink-800 transition-colors group-hover:text-brand-700">{{ $label }}</span>
                     </a></li>
                 @empty

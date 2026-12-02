@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'MAGAS: B2B marketplace' }} | MAGAS</title>
     <meta name="description" content="{{ $description ?? 'Find businesses, buyers, partners and opportunities across India and the GCC.' }}">
-    <meta name="theme-color" content="#e9205c">
+    <meta name="theme-color" content="#465acd">
     @if (! empty($robots))<meta name="robots" content="{{ $robots }}">@endif
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:site_name" content="MAGAS">

@@ -2,7 +2,7 @@
 
 // Public static pages and service pages. Slugs match the live site's URLs.
 return [
-    'brand_color' => '#e9205c',
+    'brand_color' => '#465acd',
 
     // Main menu, same grouping as the live site.
     'menu' => [
@@ -15,23 +15,23 @@ return [
     ],
 
     'sections' => [
-        'about-us'             => 'About MAGAS',
-        'contact-us'           => 'Contact Us',
-        'Faq'                  => 'FAQ',
-        'classifieds-general'  => 'Classifieds',
-        'classifieds-jobs'     => 'Jobs',
-        'opportunities'        => 'Business Opportunities',
-        'blog'                 => 'Blog',
-        'magasvideos'          => 'MAGAS Videos',
-        'magas-network'        => 'MAGAS Network',
-        'pro-standard'         => 'PRO Standard',
-        'pro-premium'          => 'PRO Premium',
+        'about-us' => 'About MAGAS',
+        'contact-us' => 'Contact Us',
+        'Faq' => 'FAQ',
+        'classifieds-general' => 'Classifieds',
+        'classifieds-jobs' => 'Jobs',
+        'opportunities' => 'Business Opportunities',
+        'blog' => 'Blog',
+        'magasvideos' => 'MAGAS Videos',
+        'magas-network' => 'MAGAS Network',
+        'pro-standard' => 'PRO Standard',
+        'pro-premium' => 'PRO Premium',
         'advertising-products' => 'Advertising Products',
-        'services-ala-cart'    => 'Services A La Carte',
-        'media'                => 'Media',
-        'terms-of-use'         => 'Terms of use',
-        'solutions'            => 'API\'s and tools',
-        'services-packages'    => 'Service packages',
+        'services-ala-cart' => 'Services A La Carte',
+        'media' => 'Media',
+        'terms-of-use' => 'Terms of use',
+        'solutions' => 'API\'s and tools',
+        'services-packages' => 'Service packages',
     ],
 
     'services' => [
