@@ -10,6 +10,7 @@
             <p class="flex items-center gap-1.5 font-display text-display-sm"><span class="truncate" title="{{ $ad->title }}">{{ $ad->title }}</span>@if ($ad->type === 'pro_premium')<x-ui.icon name="award" class="size-4 shrink-0 text-brand-600" aria-label="Premium" />@endif</p>
             <p class="truncate text-sm font-medium text-brand-700">{{ $ad->category?->name ?? 'Others' }}</p>
             <p class="mt-0.5 flex items-center justify-between text-xs text-ink-600"><span class="truncate">{{ $place }}</span><span class="ms-2 flex shrink-0 items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($ad->views) }}</span></p>
+            <x-ui.updated-at :at="$ad->updated_at" class="mt-0.5 block" />
         </div>
     </x-ui.card>
 @elseif ($ad->type === 'sme')
@@ -34,6 +35,7 @@
                     <li class="flex items-center gap-2"><x-ui.icon name="briefcase" class="size-3.5 shrink-0 text-brand-600" /><span class="truncate"><span class="sr-only">Industry: </span>{{ $ad->industry?->name ?? 'General' }}</span></li>
                     <li class="flex items-center gap-2"><x-ui.icon name="box" class="size-3.5 shrink-0 text-brand-600" /><span class="truncate"><span class="sr-only">Service type: </span>{{ $ad->category?->name ?? 'Others' }}</span></li>
                 </ul>
+                <x-ui.updated-at :at="$ad->updated_at" class="mt-2.5 block" />
                 <p class="meta-row !mt-4"><span class="flex min-w-0 items-center gap-1"><x-ui.icon name="pin" class="size-3.5 shrink-0" /><span class="truncate">{{ $place }}</span></span><span class="ms-2 flex shrink-0 items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($ad->views) }}</span></p>
             </div>
         </a>
@@ -43,6 +45,7 @@
         <div class="flex items-center gap-2">@if ($ad->is_featured)<x-ui.badge tone="brand">Featured</x-ui.badge>@endif<x-ui.badge>{{ $ad->typeLabel() }}</x-ui.badge></div>
         <h3 class="mt-2 font-display text-display-sm">{{ $ad->title }}</h3>
         <p class="mt-2 line-clamp-3 text-sm text-ink-700">{{ $ad->description }}</p>
+        <x-ui.updated-at :at="$ad->updated_at" class="mt-2 block" />
         <p class="meta-row"><span class="flex items-center gap-1"><x-ui.icon name="pin" class="size-3.5" />{{ $place }}</span>@if ($ad->type === 'job')<span class="font-semibold text-brand-700">Apply now</span>@else<span class="flex items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($ad->views) }}</span>@endif</p>
     </x-ui.card>
 @endif

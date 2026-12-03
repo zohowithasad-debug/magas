@@ -2,29 +2,38 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\Country;
+use App\Models\Industry;
+use App\Models\NetworkMember;
+use App\Models\Opportunity;
+use App\Models\Post;
+use App\Models\ServicePackage;
+
 class PageController extends Controller
 {
     public function home()
     {
-        $ads = fn (string $type, int $n = 3) => \App\Models\Ad::published()
+        $ads = fn (string $type, int $n = 3) => Ad::published()
             ->with(['country', 'state', 'city', 'category', 'industry'])
-            ->where('type', $type)->latest()->take($n)->get();
+            ->where('type', $type)->latest('updated_at')->take($n)->get();
 
         return view('pages.home', [
             'smes' => $ads('sme', 8),
             'proPremium' => $ads('pro_premium'),
             'proStandard' => $ads('pro_standard'),
             'classifieds' => $ads('classified', 4),
-            'opportunities' => \App\Models\Opportunity::with(['category', 'industry', 'country'])->where('status', 'published')->latest()->take(4)->get(),
-            'whitepapers' => \App\Models\Post::with(['category', 'city'])->where('status', 'published')->where('kind', 'whitepaper')->latest('published_at')->take(4)->get(),
-            'clients' => \App\Models\NetworkMember::where('type', 'client')->orderBy('sort')->orderBy('name')->take(6)->get(),
-            'partners' => \App\Models\NetworkMember::where('type', 'partner')->orderBy('sort')->orderBy('name')->take(6)->get(),
-            'networkCounts' => \App\Models\NetworkMember::selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type'),
-            'blogs' => \App\Models\Post::where('status', 'published')->where('kind', 'blog')->latest('published_at')->take(3)->get(),
-            'categories' => \App\Models\Category::orderBy('name')->get(),
-            'industries' => \App\Models\Industry::orderBy('name')->get(),
-            'packages' => \App\Models\ServicePackage::where('tier', 'package')->orderBy('name')->take(4)->get(),
-            'countries' => \App\Models\Country::orderBy('name')->get(),
+            'opportunities' => Opportunity::with(['category', 'industry', 'country'])->where('status', 'published')->latest('updated_at')->take(4)->get(),
+            'whitepapers' => Post::with(['category', 'city'])->where('status', 'published')->where('kind', 'whitepaper')->latest('published_at')->take(4)->get(),
+            'clients' => NetworkMember::where('type', 'client')->orderBy('sort')->orderBy('name')->take(6)->get(),
+            'partners' => NetworkMember::where('type', 'partner')->orderBy('sort')->orderBy('name')->take(6)->get(),
+            'networkCounts' => NetworkMember::selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type'),
+            'blogs' => Post::where('status', 'published')->where('kind', 'blog')->latest('published_at')->take(3)->get(),
+            'categories' => Category::orderBy('name')->get(),
+            'industries' => Industry::orderBy('name')->get(),
+            'packages' => ServicePackage::where('tier', 'package')->orderBy('name')->take(4)->get(),
+            'countries' => Country::orderBy('name')->get(),
         ]);
     }
 

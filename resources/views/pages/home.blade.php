@@ -171,6 +171,7 @@
                         <h3 class="mt-3 font-display text-display-sm text-brand-700">{{ $ad->title }}</h3>
                         <p class="mt-1 text-xs text-ink-600">Industry: {{ $ad->industry?->name ?? 'General' }}</p>
                         <p class="text-xs text-ink-600">Service type: {{ $ad->category?->name ?? 'Others' }}</p>
+                        <x-ui.updated-at :at="$ad->updated_at" class="mt-1.5 block" />
                         <p class="meta-row"><span class="flex items-center gap-1"><x-ui.icon name="pin" class="size-3.5" />{{ $place($ad) }}</span><span class="flex items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($ad->views) }}</span></p>
                     </a></li>
                 @empty
@@ -198,6 +199,7 @@
                                 <p class="truncate font-display text-display-sm" title="{{ $ad->title }}">{{ $ad->title }}</p>
                                 <p class="truncate text-sm font-medium text-brand-700">{{ $ad->category?->name ?? 'Others' }}</p>
                                 <p class="mt-0.5 flex items-center justify-between text-xs text-ink-600"><span class="truncate">{{ $place($ad) }}</span><span class="ms-2 flex shrink-0 items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($ad->views) }}</span></p>
+                                <x-ui.updated-at :at="$ad->updated_at" class="mt-0.5 block" />
                             </div>
                         </x-ui.card>
                     @empty
@@ -233,6 +235,7 @@
                         <div class="flex gap-2"><dt class="w-20 shrink-0">Industry:</dt><dd class="text-ink-800">{{ $o->industry?->name ?? 'General' }}</dd></div>
                         <div class="flex gap-2"><dt class="w-20 shrink-0">Requirement:</dt><dd class="truncate text-ink-800">{{ \Illuminate\Support\Str::limit($o->summary, 28) }}</dd></div>
                     </dl>
+                    <x-ui.updated-at :at="$o->updated_at" class="mt-2 block" />
                     <p class="meta-row"><span class="flex items-center gap-1"><x-ui.icon name="pin" class="size-3.5" />{{ $o->country?->name }}</span><span class="flex items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($o->views) }}</span></p>
                 </x-ui.card>
             @empty
@@ -251,7 +254,7 @@
                     <p class="flex flex-wrap items-center gap-1.5">
                         @if ($ad->is_featured)<x-ui.badge tone="brand">Featured</x-ui.badge>@endif
                         @if ($ad->category)<x-ui.badge>{{ $ad->category->name }}</x-ui.badge>@endif
-                        <span class="text-xs text-ink-500">{{ $ad->created_at->diffForHumans(null, true) }} ago</span>
+                        <x-ui.updated-at :at="$ad->updated_at" />
                     </p>
                     <h4 class="mt-2 font-display text-display-sm">{{ \Illuminate\Support\Str::limit($ad->title, 42) }}</h4>
                     <p class="mt-2 line-clamp-3 text-sm text-ink-700">{{ $ad->description }}</p>

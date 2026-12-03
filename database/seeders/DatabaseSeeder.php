@@ -15,6 +15,7 @@ use App\Models\ServicePackage;
 use App\Models\State;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
@@ -89,6 +90,7 @@ class DatabaseSeeder extends Seeder
                 'views' => fake()->numberBetween(120, 1800),
                 'is_featured' => $i % 9 === 0,
                 'status' => $i % 5 === 0 ? 'pending' : 'published', // some pending so the review queue has items
+                ...$this->activityDates(),
             ]);
         }
 
@@ -105,6 +107,7 @@ class DatabaseSeeder extends Seeder
                 'views' => fake()->numberBetween(100, 1500),
                 'investment_min' => fake()->numberBetween(10, 90) * 1000,
                 'investment_max' => fake()->numberBetween(100, 900) * 1000,
+                ...$this->activityDates(),
             ]);
         }
 
@@ -148,7 +151,8 @@ class DatabaseSeeder extends Seeder
         ] as [$code, $name, $kind, $plan, $cents, $months, $active]) {
             Product::create(['code' => $code, 'name' => $name, 'kind' => $kind, 'plan' => $plan, 'price_cents' => $cents, 'period_months' => $months, 'active' => $active]);
         }
-        Ad::where('type', 'sme')->where('status', 'published')->update(['paid_until' => now()->addMonths(6)]);
+        // Paying is not a content update, so it must not move the listing up the home page.
+        Ad::withoutTimestamps(fn () => Ad::where('type', 'sme')->where('status', 'published')->update(['paid_until' => now()->addMonths(6)]));
 
         // Clients named on the live MAGAS Network page. Logos arrive from the client; until then a monogram shows.
         foreach (['K.M. Trading', 'healthHworx', 'Master Heat Gulf Industrial Co. LLC', 'Pinnacle Packing Industries L.L.C.', 'Experts International Recruitment Services', 'Above Digital', 'Cranmore', 'Splendour', 'Relactant', 'Gale Pacific', 'Confident Engineering', 'Murdoch University'] as $i => $name) {
@@ -180,5 +184,18 @@ class DatabaseSeeder extends Seeder
         ServicePackage::create(['name' => 'PRO Premium', 'slug' => 'pro-premium', 'tier' => 'premium', 'price' => 1499]);
 
         $this->call(AdImageSeeder::class);
+    }
+
+    /**
+     * Created and last-updated times spread over the last few weeks, so the home page has a real
+     * "latest update" order to show instead of every listing sharing one timestamp.
+     *
+     * @return array{created_at: Carbon, updated_at: Carbon}
+     */
+    private function activityDates(): array
+    {
+        $updated = now()->subMinutes(fake()->numberBetween(20, 60 * 24 * 30));
+
+        return ['created_at' => $updated->copy()->subDays(fake()->numberBetween(0, 40)), 'updated_at' => $updated];
     }
 }

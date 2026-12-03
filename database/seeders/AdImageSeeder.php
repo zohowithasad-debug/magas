@@ -15,9 +15,10 @@ class AdImageSeeder extends Seeder
 
     public function run(): void
     {
-        Ad::whereNull('image')->whereIn('type', ['sme', 'pro_standard', 'pro_premium'])->each(function (Ad $ad): void {
+        // Adding artwork is not a content update, so it must not change when the listing was last updated.
+        Ad::withoutTimestamps(fn () => Ad::whereNull('image')->whereIn('type', ['sme', 'pro_standard', 'pro_premium'])->each(function (Ad $ad): void {
             $prefix = $ad->type === 'sme' ? 'sme' : 'pro';
             $ad->forceFill(['image' => 'images/demo/'.$prefix.'-'.(crc32($ad->title) % self::VARIANTS + 1).'.svg'])->saveQuietly();
-        });
+        }));
     }
 }
