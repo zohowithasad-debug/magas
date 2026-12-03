@@ -7,7 +7,9 @@
         'Services à la carte' => collect(array_keys($content['a_la_carte']))->map(fn ($n) => [$n, 'briefcase', 'services-ala-cart', null])->all(),
         'Service packages' => $packages->map(fn ($p) => [$p->name, 'box', 'services-packages/'.$p->slug, null])->all(),
     ];
-    $sectionGap = 'mt-14 scroll-mt-24 cv-auto';
+    $sectionGap = 'mt-6 scroll-mt-24 cv-auto';
+    $tinted = 'rounded-panel bg-ink-50 p-6 sm:p-8';
+    $outlined = 'rounded-panel border border-ink-200 bg-white p-6 sm:p-8';
     $place = fn ($ad) => collect([$ad->city?->name ?? $ad->state?->name, $ad->country->name])->filter()->implode(', ');
 @endphp
 @push('head')
@@ -111,7 +113,7 @@
             ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network', null],
         ];
     @endphp
-    <section id="advertising" class="{{ $sectionGap }}">
+    <section id="advertising" class="{{ $sectionGap }} {{ $tinted }}">
         <x-ui.section-header title="Pick a product to advertise" />
         <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
             @foreach ($tiles as [$label, $icon, $path, $badge])
@@ -127,7 +129,7 @@
     </section>
 
     {{-- 4. Procure premium services --}}
-    <section id="professionalServices" data-reveal class="{{ $sectionGap }}" x-data="{ tab: @js(array_key_first($services)) }">
+    <section id="professionalServices" data-reveal class="{{ $sectionGap }} {{ $outlined }}" x-data="{ tab: @js(array_key_first($services)) }">
         <x-ui.section-header title="Procure premium services" />
         <div class="mt-5 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Premium services">
             @foreach (array_keys($services) as $name)
@@ -177,7 +179,7 @@
     </section>
 
     {{-- 6. Featured PROs: Premium row, then Standard row --}}
-    <section id="featured" data-reveal class="{{ $sectionGap }}">
+    <section id="featured" data-reveal class="{{ $sectionGap }} {{ $tinted }}">
         <x-ui.section-header title="Featured PRO's" />
         @foreach ([['PRO Premium', 'award', $proPremium, 'pro-premium', 'Post in Premium', null], ['PRO Standard', 'user', $proStandard, 'pro-standard', 'Post in Standard', 'Upgrade to Premium']] as [$label, $icon, $list, $path, $post, $upgrade])
             <div class="mt-8">
@@ -209,7 +211,7 @@
         // 40000 -> "40k", 1200000 -> "1.2M"
         $compact = fn ($n) => $n >= 1000000 ? rtrim(rtrim(number_format($n / 1000000, 1), '0'), '.').'M' : round($n / 1000).'k';
     @endphp
-    <section id="classifieds" data-reveal class="{{ $sectionGap }}">
+    <section id="classifieds" data-reveal class="{{ $sectionGap }} {{ $outlined }}">
         <x-ui.section-header title="Latest opportunities and classifieds" />
 
         <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-3">
@@ -297,7 +299,7 @@
     </section>
 
     {{-- 9. Recent blogs --}}
-    <section id="blog" data-reveal class="{{ $sectionGap }}">
+    <section id="blog" data-reveal class="{{ $sectionGap }} {{ $tinted }}">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-3">
             <h2 class="font-display text-display-md">Recent <span class="rounded-control bg-brand-500 px-2 py-0.5 text-base text-white">Blogs</span></h2>
             <x-ui.button size="sm" variant="secondary" :href="url('blog')">Post in Blogs</x-ui.button>
@@ -321,7 +323,7 @@
     </section>
 
     {{-- 10. Elite Network: the same directory as the Network page --}}
-    <section id="network" data-reveal class="{{ $sectionGap }} text-center" x-data="{ tab: 'Clients' }">
+    <section id="network" data-reveal class="{{ $sectionGap }} {{ $outlined }} text-center" x-data="{ tab: 'Clients' }">
         <h2 class="text-display-md">MAGAS Elite Network</h2>
         <div class="mt-4 flex justify-center gap-2" role="tablist">
             @foreach (['Clients' => $networkCounts['client'] ?? 0, 'Partners' => $networkCounts['partner'] ?? 0] as $t => $n)
