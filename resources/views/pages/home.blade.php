@@ -370,4 +370,20 @@
             @error('email')<p class="field-message">{{ $message }}</p>@enderror
         </form>
     </section>
+
+    {{-- Floating section menu: jumps to each home section and highlights the one in view. --}}
+    @php($jumps = ['advertising' => 'Products', 'professionalServices' => 'Services', 'latest' => "SME's", 'featured' => "PRO's", 'classifieds' => 'Opportunities', 'insights' => 'Insights', 'blog' => 'Blogs', 'network' => 'Elite Network'])
+    <nav aria-label="Jump to a section" x-data="{ active: '', init() {
+            const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) this.active = e.target.id }), { rootMargin: '-35% 0px -55% 0px' });
+            @js(array_keys($jumps)).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) });
+         } }"
+         class="fixed inset-x-16 bottom-4 z-40 mx-auto max-w-fit">
+        <ul class="flex max-w-full items-center gap-1 rounded-full relative overflow-x-auto border border-ink-200 bg-white/90 p-1.5 shadow-stamp backdrop-blur-xl [scrollbar-width:none]">
+            @foreach ($jumps as $id => $label)
+                <li class="shrink-0"><a href="#{{ $id }}" :aria-current="active === '{{ $id }}' ? 'true' : null"
+                    :class="active === '{{ $id }}' ? 'bg-brand-500 text-white' : 'text-ink-800 hover:bg-ink-100'"
+                    class="block whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold no-underline transition-colors duration-150">{{ $label }}</a></li>
+            @endforeach
+        </ul>
+    </nav>
 </x-public-layout>
