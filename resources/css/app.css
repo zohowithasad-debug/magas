@@ -5,7 +5,8 @@
 @layer base {
     :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
     [x-cloak] { display: none !important; }
-    html { -webkit-text-size-adjust: 100%; }
+    /* The client wants the site to open at 85% of normal zoom. Everything sized in rem follows this. */
+    html { -webkit-text-size-adjust: 100%; font-size: 85%; }
     body { @apply bg-paper font-sans text-ink-800 antialiased; font-feature-settings: 'tnum' 0; }
     h1, h2, h3, h4 { @apply font-display text-ink-900; text-wrap: balance; }
     p { text-wrap: pretty; }
@@ -124,7 +125,7 @@
     }
 
     /* Logged-in area */
-    .app-surface { background: radial-gradient(50rem 24rem at 92% -4%, rgb(70 90 205 / 0.08), transparent 60%), radial-gradient(42rem 22rem at 6% 100%, rgb(52 84 196 / 0.09), transparent 60%), #f4f6fb; background-attachment: fixed; }
+    .app-surface { background: radial-gradient(50rem 24rem at 92% -4%, rgb(70 90 205 / 0.08), transparent 60%), radial-gradient(42rem 22rem at 6% 100%, rgb(52 84 196 / 0.09), transparent 60%), #fff; background-attachment: fixed; }
     .nav-active { background: linear-gradient(135deg, #26336b, #161d45); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 20px -12px rgb(22 29 69 / 0.8); position: relative; }
     .nav-active::before { content: ''; position: absolute; inset-block: 22%; inset-inline-start: -0.75rem; width: 3px; border-radius: 3px; background: #465acd; box-shadow: 0 0 12px rgb(70 90 205 / 0.8); }
 

@@ -30,7 +30,7 @@
                        go(k) { this.i = (k + this.n) % this.n },
                        init() { this.userPaused = this.reduced; this.timer = setInterval(() => { if (this.running) this.go(this.i + 1) }, 6500) } }"
              @mouseenter="hover = true" @mouseleave="hover = false" @focusin="hover = true" @focusout="hover = false"
-             class="relative overflow-hidden rounded-panel border border-ink-200 bg-paper-raised shadow-[0_24px_48px_-32px_rgb(22_29_69/0.45)]">
+             class="relative mx-auto max-w-5xl overflow-hidden rounded-panel border border-ink-200 bg-paper-raised shadow-[0_24px_48px_-32px_rgb(22_29_69/0.45)]">
         <div class="sr-only" aria-live="polite" aria-atomic="true" x-text="'Slide ' + (i + 1) + ' of ' + n"></div>
         {{-- All slides share one grid cell, so the section keeps the height of the tallest slide and the page below never jumps. --}}
         <div class="grid">

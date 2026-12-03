@@ -32,7 +32,7 @@ export default {
                     50: '#f2f4fa', 100: '#e4e8f3', 200: '#c9d0e4', 300: '#9aa6c8', 400: '#6c7aa6',
                     500: '#4d5b87', 600: '#3a4670', 700: '#2c3659', 800: '#1f2a5c', 900: '#161d45', 950: '#0d1233',
                 },
-                paper: { DEFAULT: '#f4f6fb', raised: '#ffffff', sunk: '#e8ecf5' },
+                paper: { DEFAULT: '#ffffff', raised: '#ffffff', sunk: '#e8ecf5' },
                 verified: { DEFAULT: '#0f7a4e', soft: '#dff3e9' },
                 pending: { DEFAULT: '#8a5a00', soft: '#fbefd0' },
             },
