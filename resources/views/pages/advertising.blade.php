@@ -1,4 +1,8 @@
-@php $ad = $content['advertise']; $plans = $ad['plans']; @endphp
+@php
+    $ad = $content['advertise']; $plans = $ad['plans'];
+    $tinted = 'rounded-panel bg-ink-50 p-6 sm:p-8';
+    $outlined = 'rounded-panel border border-ink-200 bg-white p-6 sm:p-8';
+@endphp
 <x-public-layout title="Advertise on MAGAS" description="Compare the Standard, Premium and Elite plans and see what each product costs. Reach buyers across India and the GCC.">
     <x-ui.breadcrumb :items="[['Home', url('/')], ['Advertise', null]]" />
     <x-ui.page-heading title="Advertise on MAGAS" lead="Pick a plan, create your listing and reach buyers across India and the GCC." icon="megaphone" />
@@ -10,7 +14,7 @@
     </div>
 
     {{-- Plan comparison: every product, per plan --}}
-    <section class="mt-14" x-data="{ plan: 'pu', open: null }" aria-labelledby="matrix-heading">
+    <section id="plans" class="mt-6 scroll-mt-24 {{ $tinted }}" x-data="{ plan: 'pu', open: null }" aria-labelledby="matrix-heading">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <h2 id="matrix-heading" class="text-display-md">Pick a product to advertise</h2>
             <p class="text-sm text-ink-600">{{ $ad['note'] }}</p>
@@ -23,14 +27,24 @@
             @endforeach
         </div>
 
-        <div class="mt-5 overflow-hidden rounded-panel border border-ink-200 bg-paper-raised" role="table" aria-label="Plan comparison">
-            {{-- Header --}}
-            <div class="grid grid-cols-[1fr_auto] border-b border-ink-200 md:grid-cols-[1.3fr_1fr_1fr_1fr]" role="row">
+        <div class="mt-5 overflow-clip rounded-panel border border-ink-200 bg-paper-raised" role="table" aria-label="Plan comparison">
+            {{-- Header: stays under the site header while the rows scroll past --}}
+            <div class="sticky top-[4.5rem] z-10 grid grid-cols-[1fr_auto] border-b border-ink-200 bg-paper-raised md:grid-cols-[1.3fr_1fr_1fr_1fr]" role="row">
                 <div class="hidden p-5 md:block" role="columnheader"><span class="sr-only">Product</span></div>
                 @foreach ($plans as $p)
                     <div role="columnheader" :class="plan === '{{ $p['key'] }}' ? '' : 'max-md:hidden'" class="p-5 max-md:col-span-2 {{ ! empty($p['featured']) ? 'band-dark text-white' : '' }}">
                         <p class="font-display text-display-sm {{ ! empty($p['featured']) ? 'text-white' : '' }}">{{ $p['name'] }}</p>
                         <p class="mt-1 flex items-baseline gap-1.5"><span class="font-display text-display-lg {{ ! empty($p['featured']) ? 'text-white' : '' }}">{{ $p['price'] }}</span><span class="text-xs {{ ! empty($p['featured']) ? 'text-ink-300' : 'text-ink-600' }}">{{ $p['period'] }}</span></p>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Choose a plan right under its price (the same buttons are repeated under the table for phones) --}}
+            <div class="hidden grid-cols-[1.3fr_1fr_1fr_1fr] border-b border-ink-200 md:grid" role="row">
+                <div class="p-3"></div>
+                @foreach ($plans as $p)
+                    <div role="cell" class="p-3 text-center {{ ! empty($p['featured']) ? 'md:bg-ink-50' : '' }}">
+                        <x-ui.button :variant="! empty($p['featured']) ? 'primary' : 'secondary'" size="sm" :href="url($p['href'])" class="w-full">{{ $p['cta'] }}</x-ui.button>
                     </div>
                 @endforeach
             </div>
@@ -76,7 +90,7 @@
         <p class="mt-3 text-xs text-ink-500">Prices are per listing period and exclude taxes. Select a row to see what is included.</p>
     </section>
 
-    <section class="mt-14">
+    <section id="included" class="mt-6 scroll-mt-24 {{ $outlined }}">
         <h2 class="text-display-md">What each plan includes</h2>
         <div class="mt-5 grid gap-5 lg:grid-cols-3">
             @foreach ($content['plans'] as $plan)
@@ -92,7 +106,7 @@
         </div>
     </section>
 
-    <section class="mt-14">
+    <section id="how" class="mt-6 scroll-mt-24 {{ $tinted }}">
         <h2 class="text-display-md">How it works</h2>
         <ol class="mt-5 grid gap-4 md:grid-cols-4">
             @foreach ($content['how_it_works'] as $i => [$head, $text])
@@ -101,7 +115,7 @@
         </ol>
     </section>
 
-    <section class="mt-14">
+    <section id="solutions" class="mt-6 scroll-mt-24 {{ $outlined }}">
         <h2 class="text-display-md">Procure advertising solutions</h2>
         <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($ad['solutions'] as [$name, $text, $was, $now])
@@ -115,7 +129,7 @@
         </div>
     </section>
 
-    <section class="mt-14">
+    <section id="members" class="mt-6 scroll-mt-24 {{ $tinted }}">
         <h2 class="text-display-md">What members say</h2>
         <div class="mt-5 grid gap-4 md:grid-cols-3">
             @foreach ($content['testimonials'] as [$quote, $who])
@@ -124,13 +138,15 @@
         </div>
     </section>
 
-    <section class="mt-14">
+    <section id="faq" class="mt-6 scroll-mt-24 {{ $outlined }}">
         <h2 class="mb-5 text-display-md">Frequently asked questions</h2>
         <x-ui.faq :items="$ad['faq']" />
     </section>
 
-    <section class="mt-14 flex flex-col items-start justify-between gap-4 band-dark rounded-panel p-8 text-white sm:flex-row sm:items-center">
+    <section class="mt-6 flex flex-col items-start justify-between gap-4 band-dark rounded-panel p-8 text-white sm:flex-row sm:items-center">
         <div><h2 class="font-display text-display-md text-white">Not sure which plan fits?</h2><p class="mt-1 text-ink-300">Tell us what you want to advertise and we will recommend one.</p></div>
         <x-ui.button :href="url('contact-us?service=Advertising+plan+advice')">Talk to us</x-ui.button>
     </section>
+
+    <x-ui.jump-menu :items="['plans' => 'Plans', 'included' => 'Included', 'how' => 'How it works', 'solutions' => 'Solutions', 'members' => 'Members', 'faq' => 'FAQ']" />
 </x-public-layout>
