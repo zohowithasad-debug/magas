@@ -7,7 +7,7 @@
     <meta name="description" content="{{ $description ?? 'Find businesses, buyers, partners and opportunities across India and the GCC.' }}">
     <meta name="theme-color" content="#465acd">
     @if (! empty($robots))<meta name="robots" content="{{ $robots }}">@endif
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
     <meta property="og:site_name" content="MAGAS">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">

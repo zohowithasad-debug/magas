@@ -13,13 +13,26 @@ use App\Models\ServicePackage;
 
 class PageController extends Controller
 {
+    /** Version B: the three-column layout from the client's wireframe. This is the real home page. */
     public function home()
+    {
+        return $this->homePage('wireframe');
+    }
+
+    /** Version A: the earlier single-column layout, kept so the client can compare the two and decide. */
+    public function homeClassic()
+    {
+        return $this->homePage('classic');
+    }
+
+    private function homePage(string $layout)
     {
         $ads = fn (string $type, int $n = 3) => Ad::published()
             ->with(['country', 'state', 'city', 'category', 'industry'])
             ->where('type', $type)->latest('updated_at')->take($n)->get();
 
         return view('pages.home', [
+            'layout' => $layout,
             'smes' => $ads('sme', 8),
             'proPremium' => $ads('pro_premium'),
             'proStandard' => $ads('pro_standard'),

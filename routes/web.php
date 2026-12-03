@@ -3,30 +3,27 @@
 use App\Http\Controllers\AdController;
 use App\Http\Controllers\Admin\AdReviewController;
 use App\Http\Controllers\Admin\LeadAdminController;
+use App\Http\Controllers\Admin\OrderAdminController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\BillingController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContentController;
 use App\Http\Controllers\Dashboard\AdController as DashboardAdController;
 use App\Http\Controllers\Dashboard\EnquiryController;
 use App\Http\Controllers\Dashboard\OverviewController;
 use App\Http\Controllers\Dashboard\SavedController;
-use App\Http\Controllers\Admin\OrderAdminController;
-use App\Http\Controllers\BillingController;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\ContentController;
-use App\Http\Controllers\TestGatewayController;
 use App\Http\Controllers\LeadController;
-use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\LocationController;
-use App\Http\Controllers\ServicePackageController;
+use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\NewsletterController;
-use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\BlogController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\PageController;
-
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ServicePackageController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\TestGatewayController;
 use Illuminate\Support\Facades\Route;
-
-
 
 Route::get('/dashboard', OverviewController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -40,6 +37,7 @@ require __DIR__.'/auth.php';
 
 // Public site: URLs mirror the live site so SEO is preserved.
 Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/home-classic', [PageController::class, 'homeClassic'])->name('home.classic');
 
 Route::get('/classifieds-general', [AdController::class, 'index'])->defaults('type', 'classified');
 Route::get('/classifieds-jobs', [AdController::class, 'index'])->defaults('type', 'job');

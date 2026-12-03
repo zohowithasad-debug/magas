@@ -1,4 +1,6 @@
 @php
+    // B is the wireframe layout (the real home page). A, at /home-classic, is the earlier single column, kept so the two can be compared.
+    $wireframe = ($layout ?? 'wireframe') === 'wireframe';
     $content = config('content');
     $slides = $content['slides'];
     $services = [
@@ -23,7 +25,8 @@
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
-<x-public-layout title="World's first online business ecosystem" description="MAGAS integrates lead generation and services delivery for businesses and professionals across India and the GCC.">
+<x-public-layout title="World's first online business ecosystem" description="MAGAS integrates lead generation and services delivery for businesses and professionals across India and the GCC." :robots="$wireframe ? null : 'noindex,follow'" :canonical="$wireframe ? null : url('/')">
+@unless ($wireframe)<div class="mx-auto max-w-[76rem]">@endunless
 
     {{-- 1. Slider --}}
     <section id="slider" aria-roledescription="carousel" aria-label="Featured services"
@@ -32,7 +35,7 @@
                        go(k) { this.i = (k + this.n) % this.n },
                        init() { this.userPaused = this.reduced; this.timer = setInterval(() => { if (this.running) this.go(this.i + 1) }, 6500) } }"
              @mouseenter="hover = true" @mouseleave="hover = false" @focusin="hover = true" @focusout="hover = false"
-             class="relative mx-auto max-w-5xl overflow-hidden rounded-panel border border-ink-200 bg-paper-raised shadow-[0_24px_48px_-32px_rgb(22_29_69/0.45)]">
+             class="relative {{ $wireframe ? '' : 'mx-auto max-w-5xl' }} overflow-hidden rounded-panel border border-ink-200 bg-paper-raised shadow-[0_24px_48px_-32px_rgb(22_29_69/0.45)]">
         <div class="sr-only" aria-live="polite" aria-atomic="true" x-text="'Slide ' + (i + 1) + ' of ' + n"></div>
         {{-- All slides share one grid cell, so the section keeps the height of the tallest slide and the page below never jumps. --}}
         <div class="grid">
@@ -113,12 +116,14 @@
             ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network', null],
         ];
     @endphp
-    {{-- Body: main sections in the middle, enquiry and sectors on the left, banner space on the right (wide screens). --}}
+    {{-- Version B body: main sections in the middle, enquiry and sectors on the left, banner space on the right (wide screens). --}}
+    @if ($wireframe)
     <div class="xl:grid xl:grid-cols-[14rem_minmax(0,1fr)_11rem] xl:items-start xl:gap-6">
     <div class="min-w-0 xl:order-2">
+    @endif
     <section id="advertising" class="{{ $sectionGap }} {{ $tinted }}">
         <x-ui.section-header title="Pick a product to advertise" />
-        <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 {{ $wireframe ? '' : 'lg:grid-cols-8' }}">
             @foreach ($tiles as [$label, $icon, $path, $badge])
                 <li>
                     <a href="{{ url($path) }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center">
@@ -328,16 +333,16 @@
         <p class="mt-4 text-center"><x-ui.button variant="secondary" size="sm" :href="url('blog')">View more</x-ui.button></p>
     </section>
 
+    @if ($wireframe)
     </div>
 
-    <aside aria-label="Enquiry and sectors" class="mt-6 space-y-6 xl:order-1">
-        <section aria-labelledby="rail-enquiry" class="{{ $outlined }} !p-5">
-            <h2 id="rail-enquiry" class="font-display text-display-sm">Send your enquiry</h2>
+    {{-- The side columns stay in view while the middle scrolls past. --}}
+    <aside aria-label="Enquiry and sectors" class="mt-6 space-y-4 xl:sticky xl:top-24 xl:order-1 xl:mt-6 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:self-start">
+        <x-ui.hover-panel id="rail-enquiry" title="Send your enquiry" class="{{ $outlined }} !p-5">
             <p class="mt-1 text-sm text-ink-600">Tell us what you need and the team will get back to you.</p>
-            <div class="mt-4"><x-flash /><x-lead-form :action="url('contact-us')" button="Send enquiry" /></div>
-        </section>
-        <section aria-labelledby="rail-sectors" class="{{ $tinted }} !p-5">
-            <h2 id="rail-sectors" class="font-display text-display-sm">Sectors we specialise</h2>
+            <div class="mt-4 pb-1"><x-flash /><x-lead-form :action="url('contact-us')" button="Send enquiry" /></div>
+        </x-ui.hover-panel>
+        <x-ui.hover-panel id="rail-sectors" title="Sectors we specialise" class="{{ $tinted }} !p-5">
             @if ($industries->isNotEmpty())
             <ul class="mt-3 space-y-1">
                 @foreach ($industries->take(8) as $industry)
@@ -345,22 +350,21 @@
                 @endforeach
             </ul>
             @endif
-            <p class="mt-3"><a href="{{ url('classifieds-general') }}" class="text-sm font-semibold text-brand-700 underline">Browse all sectors</a></p>
-        </section>
-        <section aria-labelledby="rail-join" class="{{ $outlined }} !p-5">
-            <h2 id="rail-join" class="font-display text-display-sm">Join our community</h2>
+            <p class="mt-3 pb-1"><a href="{{ url('classifieds-general') }}" class="text-sm font-semibold text-brand-700 underline">Browse all sectors</a></p>
+        </x-ui.hover-panel>
+        <x-ui.hover-panel id="rail-join" title="Join our community" class="{{ $outlined }} !p-5">
             <p class="mt-1 text-sm text-ink-600">A free account lets you post listings and answer enquiries.</p>
-            <div class="mt-4">
+            <div class="mt-4 pb-1">
                 @guest
                     <x-ui.button class="w-full" :href="route('register')">Sign up free</x-ui.button>
                 @else
                     <x-ui.button class="w-full" :href="url('dashboard')">Go to your dashboard</x-ui.button>
                 @endguest
             </div>
-        </section>
+        </x-ui.hover-panel>
     </aside>
 
-    <aside aria-label="Banner ads" class="mt-6 space-y-6 xl:order-3 xl:sticky xl:top-24">
+    <aside aria-label="Banner ads" class="mt-6 space-y-6 xl:sticky xl:top-24 xl:order-3 xl:self-start">
         @foreach (['Banner ad space', 'Banner ad space', 'Banner ad space'] as $k => $slot)
             <a href="{{ url('advertising-products') }}" class="flex flex-col items-center justify-center gap-1 rounded-panel border border-dashed border-ink-300 bg-ink-50 p-4 text-center no-underline transition-colors duration-150 hover:border-brand-500 hover:bg-brand-50 {{ $k === 1 ? 'min-h-56' : 'min-h-40' }}">
                 <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">Ad</span>
@@ -370,6 +374,7 @@
         @endforeach
     </aside>
     </div>
+    @endif
 
     {{-- 10. Elite Network: the same directory as the Network page --}}
     <section id="network" data-reveal class="{{ $sectionGap }} {{ $outlined }} text-center" x-data="{ tab: 'Clients' }">
@@ -419,6 +424,15 @@
             @error('email')<p class="field-message">{{ $message }}</p>@enderror
         </form>
     </section>
+
+    @unless ($wireframe)</div>@endunless
+
+    {{-- Review aid: flip between the two home page layouts. Remove once the client has decided. --}}
+    <nav aria-label="Compare home page layouts" class="fixed bottom-20 end-4 z-40 hidden items-center gap-1 rounded-full border border-ink-200 bg-white/90 p-1 text-xs shadow-stamp backdrop-blur-xl md:flex">
+        <span class="px-2 font-semibold text-ink-500">Layout</span>
+        <a href="{{ route('home.classic') }}" @if (! $wireframe) aria-current="page" @endif class="rounded-full px-3 py-1.5 font-semibold no-underline {{ $wireframe ? 'text-ink-800 hover:bg-ink-100' : 'bg-brand-500 text-white' }}">A &middot; Single column</a>
+        <a href="{{ route('home') }}" @if ($wireframe) aria-current="page" @endif class="rounded-full px-3 py-1.5 font-semibold no-underline {{ $wireframe ? 'bg-brand-500 text-white' : 'text-ink-800 hover:bg-ink-100' }}">B &middot; Wireframe</a>
+    </nav>
 
     {{-- Floating section menu: jumps to each home section and highlights the one in view. --}}
     @php($jumps = ['advertising' => 'Products', 'professionalServices' => 'Services', 'latest' => "SME's", 'featured' => "PRO's", 'classifieds' => 'Opportunities', 'insights' => 'Insights', 'blog' => 'Blogs', 'network' => 'Elite Network'])
