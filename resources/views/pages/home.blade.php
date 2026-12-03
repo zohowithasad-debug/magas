@@ -176,7 +176,8 @@
                         <h3 class="mt-3 font-display text-display-sm text-brand-700">{{ $ad->title }}</h3>
                         <p class="mt-1 text-xs text-ink-600">Industry: {{ $ad->industry?->name ?? 'General' }}</p>
                         <p class="text-xs text-ink-600">Service type: {{ $ad->category?->name ?? 'Others' }}</p>
-                        <x-ui.updated-at :at="$ad->updated_at" class="mt-1.5 block" />
+                        <x-ui.stars :ad="$ad" class="mt-1.5 flex" />
+                        <x-ui.updated-at :at="$ad->updated_at" class="mt-1 block" />
                         <p class="meta-row"><span class="flex items-center gap-1"><x-ui.icon name="pin" class="size-3.5" />{{ $place($ad) }}</span><span class="flex items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($ad->views) }}</span></p>
                     </a></li>
                 @empty
@@ -203,6 +204,7 @@
                             <div class="min-w-0 flex-1">
                                 <p class="truncate font-display text-display-sm" title="{{ $ad->title }}">{{ $ad->title }}</p>
                                 <p class="truncate text-sm font-medium text-brand-700">{{ $ad->category?->name ?? 'Others' }}</p>
+                                <x-ui.stars :ad="$ad" class="mt-0.5 flex" />
                                 <p class="mt-0.5 flex items-center justify-between text-xs text-ink-600"><span class="truncate">{{ $place($ad) }}</span><span class="ms-2 flex shrink-0 items-center gap-1 text-ink-500"><x-ui.icon name="eye" class="size-3.5" />{{ number_format($ad->views) }}</span></p>
                                 <x-ui.updated-at :at="$ad->updated_at" class="mt-0.5 block" />
                             </div>

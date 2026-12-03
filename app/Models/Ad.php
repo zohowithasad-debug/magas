@@ -10,7 +10,7 @@ class Ad extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['is_featured' => 'boolean', 'paid_until' => 'datetime'];
+    protected $casts = ['is_featured' => 'boolean', 'paid_until' => 'datetime', 'rating_avg' => 'decimal:2'];
 
     public function user()
     {
@@ -40,6 +40,11 @@ class Ad extends Model
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function ratings()
+    {
+        return $this->hasMany(AdRating::class);
     }
 
     public function leads()
@@ -82,6 +87,32 @@ class Ad extends Model
         }
 
         return Storage::disk('public')->exists($this->image) ? asset('storage/'.$this->image) : null;
+    }
+
+    /** Stars shown on SME and PRO listings (not on classifieds or jobs). */
+    public function isRateable(): bool
+    {
+        return in_array($this->type, ['sme', 'pro_standard', 'pro_premium'], true);
+    }
+
+    /** Whole stars to fill, 0 to 5. The average is rounded to the nearest star, as on the live site. */
+    public function filledStars(): int
+    {
+        return $this->rating_count > 0 ? (int) round((float) $this->rating_avg) : 0;
+    }
+
+    /**
+     * Refreshes the average and the count from the rating rows. A rating is not an edit of the listing, so this
+     * must not touch updated_at or the listing would jump up the home page every time someone rates it.
+     */
+    public function recalculateRating(): void
+    {
+        $stats = $this->ratings()->selectRaw('count(*) as total, avg(stars) as average')->first();
+
+        self::withoutTimestamps(fn () => $this->forceFill([
+            'rating_count' => (int) $stats->total,
+            'rating_avg' => $stats->total ? round((float) $stats->average, 2) : null,
+        ])->save());
     }
 
     public function typeLabel(): string

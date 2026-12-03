@@ -4,6 +4,7 @@ use App\Http\Controllers\AdController;
 use App\Http\Controllers\Admin\AdReviewController;
 use App\Http\Controllers\Admin\LeadAdminController;
 use App\Http\Controllers\Admin\OrderAdminController;
+use App\Http\Controllers\AdRatingController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
@@ -88,6 +89,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout/{product}', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/{product}', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::post('/ads/{ad}/favorite', [AdController::class, 'favorite'])->name('ads.favorite');
+    Route::post('/ads/{ad}/rate', [AdRatingController::class, 'store'])->middleware('throttle:30,1')->name('ads.rate');
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::get('/billing/{order}', [BillingController::class, 'show'])->name('billing.show');
 

@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Ad, Category, Country, Industry};
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\Country;
+use App\Models\Industry;
+use App\Models\State;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class AdController extends Controller
 {
@@ -36,7 +41,7 @@ class AdController extends Controller
             'category' => ['Service type', $categories->pluck('name', 'slug')],
             'industry' => ['Industry', $industries->pluck('name', 'slug')],
             'country' => ['Country', $countries->pluck('name', 'slug')],
-            'state' => ['Location', $request->state ? \App\Models\State::where('slug', $request->state)->pluck('name', 'slug') : collect()],
+            'state' => ['Location', $request->state ? State::where('slug', $request->state)->pluck('name', 'slug') : collect()],
         ]);
 
         return view('ads.index', [
@@ -61,7 +66,7 @@ class AdController extends Controller
      * Turns the applied filters into [label, URL-without-this-filter] pairs for the chips.
      * Removing a country also removes its location, since a location only makes sense inside a country.
      *
-     * @param  array<string, array{0: string, 1: \Illuminate\Support\Collection|null}>  $definitions
+     * @param  array<string, array{0: string, 1: Collection|null}>  $definitions
      * @return array<int, array{0: string, 1: string}>
      */
     private function activeFilters(Request $request, array $definitions): array
@@ -104,6 +109,7 @@ class AdController extends Controller
             'previous' => (clone $sameType)->where('id', '<', $ad->id)->orderByDesc('id')->with(['country', 'state', 'city'])->first(),
             'next' => (clone $sameType)->where('id', '>', $ad->id)->orderBy('id')->with(['country', 'state', 'city'])->first(),
             'isFavorite' => auth()->check() && auth()->user()->favorites()->whereKey($ad->id)->exists(),
+            'myRating' => auth()->check() ? $ad->ratings()->where('user_id', auth()->id())->value('stars') : null,
         ]);
     }
 

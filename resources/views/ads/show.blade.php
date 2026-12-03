@@ -38,6 +38,33 @@
                             <span class="flex items-center gap-1"><x-ui.icon name="eye" class="size-4" />{{ number_format($ad->views) }} views</span>
                             <span>Reference: MAGAS-{{ $ad->id }}</span>
                         </p>
+                        @if ($ad->isRateable())
+                            <div id="rating" class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                                <x-ui.stars :ad="$ad" size="size-5" />
+                                @guest
+                                    <a href="{{ route('login') }}" class="text-sm font-semibold text-brand-700 underline">Log in to rate</a>
+                                @else
+                                    @if ($ad->user_id !== auth()->id())
+                                        <form method="post" action="{{ route('ads.rate', $ad) }}" x-data="{ value: {{ (int) $myRating }}, hover: 0 }" class="flex flex-wrap items-center gap-2">
+                                            @csrf
+                                            <fieldset class="flex items-center gap-0.5">
+                                                <legend class="sr-only">Your rating</legend>
+                                                @foreach (range(1, 5) as $i)
+                                                    <label class="cursor-pointer rounded focus-within:outline focus-within:outline-2 focus-within:outline-brand-500" @mouseenter="hover = {{ $i }}" @mouseleave="hover = 0">
+                                                        <input type="radio" name="stars" value="{{ $i }}" class="sr-only" x-model.number="value" @checked($myRating === $i) required>
+                                                        <span class="sr-only">{{ $i }} {{ $i === 1 ? 'star' : 'stars' }}</span>
+                                                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" class="size-6 transition-colors duration-100 {{ $myRating >= $i ? 'fill-amber-400 text-amber-400' : 'fill-ink-100 text-ink-300' }}" :class="(hover || value) >= {{ $i }} ? 'fill-amber-400 text-amber-400' : 'fill-ink-100 text-ink-300'"><path d="M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.5l-5.7 3 1.2-6.4L2.8 9.6l6.4-.9z"/></svg>
+                                                    </label>
+                                                @endforeach
+                                            </fieldset>
+                                            <button type="submit" class="btn btn-secondary btn-sm">{{ $myRating ? 'Update my rating' : 'Rate this listing' }}</button>
+                                        </form>
+                                    @endif
+                                @endguest
+                                @if (session('rating_status'))<p class="text-sm font-medium text-verified" role="status">{{ session('rating_status') }}</p>@endif
+                                @error('stars')<p class="field-message" role="alert">{{ $message }}</p>@enderror
+                            </div>
+                        @endif
                     </div>
                     <div class="flex gap-2" x-data="{ copied: false }">
                     <form method="post" action="{{ route('ads.favorite', $ad) }}">@csrf
