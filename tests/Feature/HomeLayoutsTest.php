@@ -33,7 +33,7 @@ class HomeLayoutsTest extends TestCase
         $html = $this->get('/home-classic')->assertOk()->getContent();
 
         $this->assertStringNotContainsString('aria-label="Enquiry and sectors"', $html);
-        $this->assertStringNotContainsString('Banner ad space', $html);
+        $this->assertStringNotContainsString('Ad space', $html);
         $this->assertStringNotContainsString('xl:grid-cols-[minmax(0,1fr)_11rem]', $html);
         $this->assertStringContainsString('lg:grid-cols-8', $html);                  // the single row of eight tiles
         preg_match('#<section id="slider".*?class="(relative[^"]*)"#s', $html, $slider);

@@ -366,13 +366,12 @@
         </x-ui.dock-panel>
     </aside>
 
-    <aside aria-label="Banner ads" class="mt-6 space-y-6 xl:sticky xl:top-24 xl:self-start">
-        @foreach (['Banner ad space', 'Banner ad space', 'Banner ad space'] as $k => $slot)
-            <a href="{{ url('advertising-products') }}" class="flex flex-col items-center justify-center gap-1 rounded-panel border border-dashed border-ink-300 bg-ink-50 p-4 text-center no-underline transition-colors duration-150 hover:border-brand-500 hover:bg-brand-50 {{ $k === 1 ? 'min-h-56' : 'min-h-40' }}">
-                <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">Ad</span>
-                <span class="font-display text-display-sm text-ink-900">{{ $slot }}</span>
-                <span class="text-sm font-semibold text-brand-700">Advertise with us</span>
-            </a>
+    {{-- Reserved for ads later. Kept as quiet placeholders so the page stays clear of clutter until then. --}}
+    <aside aria-label="Banner ads" class="mt-6 space-y-4 xl:sticky xl:top-24 xl:self-start">
+        @foreach ([0, 1, 2] as $k)
+            <div class="flex items-center justify-center rounded-panel bg-ink-50 text-center {{ $k === 1 ? 'min-h-56' : 'min-h-40' }}">
+                <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">Ad space</span>
+            </div>
         @endforeach
     </aside>
     </div>

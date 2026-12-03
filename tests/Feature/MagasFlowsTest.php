@@ -660,8 +660,9 @@ class MagasFlowsTest extends TestCase
         $this->assertStringContainsString('?industry=', $left[0]);                                // each sector links to the filtered listings
 
         preg_match('#<aside aria-label="Banner ads".*?</aside>#s', $html, $right);
-        $this->assertSame(3, substr_count($right[0], 'Banner ad space'));
-        $this->assertStringContainsString(url('advertising-products'), $right[0]);
+        $this->assertSame(3, substr_count($right[0], 'Ad space</span>'));        // three quiet placeholders, ready for ads later
+        $this->assertStringNotContainsString('<a ', $right[0]);                                   // nothing to click: no calls to action cluttering the page
+        $this->assertStringNotContainsString('Advertise with us', $right[0]);
     }
 
     public function test_enquiry_from_the_home_page_rail_is_saved_as_a_lead(): void
