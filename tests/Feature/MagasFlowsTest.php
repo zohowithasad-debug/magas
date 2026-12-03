@@ -652,7 +652,7 @@ class MagasFlowsTest extends TestCase
         // The main sections come first in the page (good for search engines and phones); wide screens move the rails beside them.
         $this->assertLessThan(strpos($html, 'Send your enquiry'), strpos($html, 'Pick a product to advertise'));
         $this->assertLessThan(strpos($html, 'Sectors we specialise'), strpos($html, 'Recent'));
-        $this->assertStringContainsString('xl:grid-cols-[14rem_minmax(0,1fr)_11rem]', $html);
+        $this->assertStringContainsString('xl:grid-cols-[minmax(0,1fr)_11rem]', $html);
 
         preg_match('#<aside aria-label="Enquiry and sectors".*?</aside>#s', $html, $left);
         $this->assertStringContainsString('action="'.url('contact-us').'"', $left[0]);            // reuses the existing enquiry endpoint

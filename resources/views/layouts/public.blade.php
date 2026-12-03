@@ -48,15 +48,15 @@
             <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">
                 @foreach (config('magas.menu') as $group)
                     @if (isset($group['href']))
-                        <a href="{{ url($group['href']) }}" class="rounded-control px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-100">{{ $group['label'] }}</a>
+                        <a href="{{ url($group['href']) }}" class="rounded-control px-3 py-2 text-[0.8125rem] font-semibold uppercase tracking-wide text-ink-700 hover:bg-ink-100">{{ $group['label'] }}</a>
                     @else
                         <div class="relative" x-data="{ o: false }" @keydown.escape="o = false" @click.outside="o = false">
-                            <button type="button" class="flex items-center gap-1 rounded-control px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-100" @click="o = !o" :aria-expanded="o">
+                            <button type="button" class="flex items-center gap-1 rounded-control px-3 py-2 text-[0.8125rem] font-semibold uppercase tracking-wide text-ink-700 hover:bg-ink-100" @click="o = !o" :aria-expanded="o">
                                 {{ $group['label'] }}<x-ui.icon name="chevron-down" class="size-4" />
                             </button>
                             <div x-show="o" x-cloak x-transition:enter="menu-enter" x-transition:enter-start="menu-hidden" x-transition:enter-end="menu-shown" x-transition:leave="menu-leave" x-transition:leave-start="menu-shown" x-transition:leave-end="menu-hidden" class="absolute start-0 top-full z-30 mt-1 w-60 origin-top-left rounded-panel border border-ink-200 bg-paper-raised p-1.5 shadow-stamp">
                                 @foreach ($group['items'] as $item)
-                                    <a href="{{ url($item[1]) }}" class="flex items-center justify-between rounded-control px-3 py-2 text-sm text-ink-800 hover:bg-ink-100">
+                                    <a href="{{ url($item[1]) }}" class="flex items-center justify-between rounded-control px-3 py-2 text-[0.8125rem] font-medium uppercase tracking-wide text-ink-800 hover:bg-ink-100">
                                         {{ $item[0] }}@if (isset($item[2]))<x-ui.badge tone="verified">{{ $item[2] }}</x-ui.badge>@endif
                                     </a>
                                 @endforeach
@@ -97,14 +97,14 @@
         <nav id="mobile-nav" x-show="open" x-cloak x-transition:enter="menu-enter" x-transition:enter-start="sheet-hidden" x-transition:enter-end="menu-shown" x-transition:leave="menu-leave" x-transition:leave-start="menu-shown" x-transition:leave-end="sheet-hidden" class="max-h-[70vh] overflow-y-auto border-t border-ink-200 px-4 py-3 lg:hidden" aria-label="Mobile">
             @foreach (config('magas.menu') as $group)
                 @if (isset($group['href']))
-                    <a href="{{ url($group['href']) }}" class="block rounded-control px-3 py-2.5 text-sm font-semibold text-ink-900 hover:bg-ink-100">{{ $group['label'] }}</a>
+                    <a href="{{ url($group['href']) }}" class="block rounded-control px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-ink-900 hover:bg-ink-100">{{ $group['label'] }}</a>
                 @else
                     <details class="group">
-                        <summary class="flex cursor-pointer list-none items-center justify-between rounded-control px-3 py-2.5 text-sm font-semibold text-ink-900 hover:bg-ink-100">{{ $group['label'] }}
+                        <summary class="flex cursor-pointer list-none items-center justify-between rounded-control px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-ink-900 hover:bg-ink-100">{{ $group['label'] }}
                             <x-ui.icon name="chevron-down" class="size-4 transition-transform duration-200 ease-out-strong group-open:rotate-180" />
                         </summary>
                         @foreach ($group['items'] as $item)
-                            <a href="{{ url($item[1]) }}" class="block rounded-control py-2 ps-6 pe-3 text-sm text-ink-700 hover:bg-ink-100">{{ $item[0] }}@if (isset($item[2])) <span class="text-verified">({{ $item[2] }})</span>@endif</a>
+                            <a href="{{ url($item[1]) }}" class="block rounded-control py-2 ps-6 pe-3 text-sm uppercase tracking-wide text-ink-700 hover:bg-ink-100">{{ $item[0] }}@if (isset($item[2])) <span class="text-verified">({{ $item[2] }})</span>@endif</a>
                         @endforeach
                     </details>
                 @endif

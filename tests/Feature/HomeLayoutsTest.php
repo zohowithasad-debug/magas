@@ -34,25 +34,57 @@ class HomeLayoutsTest extends TestCase
 
         $this->assertStringNotContainsString('aria-label="Enquiry and sectors"', $html);
         $this->assertStringNotContainsString('Banner ad space', $html);
-        $this->assertStringNotContainsString('xl:grid-cols-[14rem', $html);
+        $this->assertStringNotContainsString('xl:grid-cols-[minmax(0,1fr)_11rem]', $html);
         $this->assertStringContainsString('lg:grid-cols-8', $html);                  // the single row of eight tiles
         preg_match('#<section id="slider".*?class="(relative[^"]*)"#s', $html, $slider);
         $this->assertStringContainsString('mx-auto max-w-5xl', $slider[1]);           // the narrower centred slider it had
     }
 
-    public function test_version_b_is_the_wireframe_with_a_stretched_slider_and_side_columns_that_stay_in_view(): void
+    public function test_version_b_is_the_wireframe_with_a_stretched_slider_floating_left_icons_and_a_right_column_that_stays_in_view(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
         preg_match('#<section id="slider".*?class="(relative[^"]*)"#s', $html, $slider);
         $this->assertStringNotContainsString('max-w-5xl', $slider[1]);                // stretches to the full width
-        $this->assertStringContainsString('xl:grid-cols-[14rem_minmax(0,1fr)_11rem]', $html);
+        $this->assertStringContainsString('xl:grid-cols-[minmax(0,1fr)_11rem]', $html);   // the middle and the banner column
         preg_match('#<aside aria-label="Enquiry and sectors"[^>]*>#', $html, $left);
         preg_match('#<aside aria-label="Banner ads"[^>]*>#', $html, $right);
-        foreach ([$left[0], $right[0]] as $aside) {
-            $this->assertStringContainsString('xl:sticky', $aside);                   // only the middle column moves
-            $this->assertStringContainsString('xl:top-24', $aside);
-        }
+        $this->assertStringContainsString('xl:fixed', $left[0]);                       // the left panels float at the screen edge
+        $this->assertStringContainsString('xl:start-3', $left[0]);
+        $this->assertStringContainsString('xl:sticky', $right[0]);                     // the right column stays while the middle moves
+        $this->assertStringContainsString('xl:top-24', $right[0]);
+    }
+
+    public function test_the_left_panels_are_round_icons_on_wide_screens(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        preg_match('#<aside aria-label="Enquiry and sectors".*?</aside>#s', $html, $left);
+        $this->assertSame(3, substr_count($left[0], 'xl:size-12'));                    // one round icon button each
+        $this->assertSame(3, substr_count($left[0], 'xl:rounded-full'));
+        $this->assertSame(3, substr_count($left[0], 'xl:sr-only'));                    // the title is kept for screen readers
+        $this->assertSame(3, preg_match_all('#<svg[^>]*class="hidden size-5 text-brand-700 xl:block"#', $left[0]));
+    }
+
+    public function test_slider_is_a_little_shorter_in_version_b_only(): void
+    {
+        $b = $this->get('/')->assertOk()->getContent();
+        $a = $this->get('/home-classic')->assertOk()->getContent();
+
+        $this->assertStringContainsString('max-h-[22rem] object-cover', $b);
+        $this->assertStringNotContainsString('max-h-[22rem]', $a);
+    }
+
+    public function test_header_menu_is_in_capitals_on_desktop_and_phones_without_changing_the_text(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        preg_match('#<nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">(.*?)</nav>#s', $html, $desktop);
+        preg_match('#<nav id="mobile-nav".*?</nav>#s', $html, $mobile);
+
+        $this->assertGreaterThanOrEqual(6, substr_count($desktop[1], 'uppercase'));      // top-level items and the dropdown links
+        $this->assertStringContainsString('uppercase', $mobile[0]);
+        $this->assertStringContainsString('>SMEs<', $html);                                // CSS capitals only: the words in the page are unchanged
     }
 
     public function test_left_panels_expand_on_hover_but_their_content_is_still_in_the_page(): void

@@ -44,7 +44,7 @@
                  role="group" aria-roledescription="slide" aria-label="{{ $k + 1 }} of {{ count($slides) }}">
                 @if ($image)
                   <div class="flex h-full flex-col">
-                    <a href="{{ url($link) }}" class="block" tabindex="-1"><img src="{{ asset($image['src']) }}" width="{{ $image['w'] }}" height="{{ $image['h'] }}" alt="{{ $image['alt'] }}" @if ($k > 0) loading="lazy" @endif decoding="async" class="block h-auto w-full"></a>
+                    <a href="{{ url($link) }}" class="block" tabindex="-1"><img src="{{ asset($image['src']) }}" width="{{ $image['w'] }}" height="{{ $image['h'] }}" alt="{{ $image['alt'] }}" @if ($k > 0) loading="lazy" @endif decoding="async" class="block h-auto w-full {{ $wireframe ? 'max-h-[22rem] object-cover' : '' }}"></a>
                     <div class="flex flex-1 flex-wrap items-center justify-between gap-3 border-t border-ink-200 bg-paper-raised px-5 py-3 sm:px-14">
                         <p class="font-display text-display-sm text-ink-900">{{ $head }}</p>
                         <div class="flex gap-2"><x-ui.button size="sm" :href="url('contact-us?service='.urlencode($head))">Enquire now</x-ui.button><x-ui.button variant="secondary" size="sm" :href="url($link)">Know more</x-ui.button></div>
@@ -116,10 +116,10 @@
             ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network', null],
         ];
     @endphp
-    {{-- Version B body: main sections in the middle, enquiry and sectors on the left, banner space on the right (wide screens). --}}
+    {{-- Version B body: main sections in the middle and banner space on the right; enquiry, sectors and join float as icons on the left (wide screens). --}}
     @if ($wireframe)
-    <div class="xl:grid xl:grid-cols-[14rem_minmax(0,1fr)_11rem] xl:items-start xl:gap-6">
-    <div class="min-w-0 xl:order-2">
+    <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_11rem] xl:items-start xl:gap-6">
+    <div class="min-w-0">
     @endif
     <section id="advertising" class="{{ $sectionGap }} {{ $tinted }}">
         <x-ui.section-header title="Pick a product to advertise" />
@@ -338,23 +338,23 @@
     @if ($wireframe)
     </div>
 
-    {{-- The side columns stay in view while the middle scrolls past. --}}
-    <aside aria-label="Enquiry and sectors" class="mt-6 space-y-4 xl:sticky xl:top-24 xl:order-1 xl:mt-6 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:self-start">
-        <x-ui.hover-panel id="rail-enquiry" title="Send your enquiry" class="{{ $outlined }} !p-5">
+    {{-- Floating icons on the left edge. Each opens its panel beside it. Below the wide breakpoint they are ordinary panels. --}}
+    <aside aria-label="Enquiry and sectors" class="mt-6 space-y-4 xl:fixed xl:start-3 xl:top-1/2 xl:z-40 xl:mt-0 xl:-translate-y-1/2 xl:space-y-2.5">
+        <x-ui.dock-panel id="rail-enquiry" title="Send your enquiry" icon="mail">
             <p class="mt-1 text-sm text-ink-600">Tell us what you need and the team will get back to you.</p>
             <div class="mt-4 pb-1"><x-flash /><x-lead-form :action="url('contact-us')" button="Send enquiry" /></div>
-        </x-ui.hover-panel>
-        <x-ui.hover-panel id="rail-sectors" title="Sectors we specialise" class="{{ $tinted }} !p-5">
+        </x-ui.dock-panel>
+        <x-ui.dock-panel id="rail-sectors" title="Sectors we specialise" icon="briefcase" tone="tinted">
             @if ($industries->isNotEmpty())
             <ul class="mt-3 space-y-1">
                 @foreach ($industries->take(8) as $industry)
-                    <li><a href="{{ url('classifieds-general') }}?industry={{ $industry->slug }}" class="block rounded-control px-2 py-1.5 text-sm text-ink-800 no-underline hover:bg-white">{{ $industry->name }}</a></li>
+                    <li><a href="{{ url('classifieds-general') }}?industry={{ $industry->slug }}" class="block rounded-control px-2 py-1.5 text-sm text-ink-800 no-underline hover:bg-ink-100 xl:hover:bg-ink-50">{{ $industry->name }}</a></li>
                 @endforeach
             </ul>
             @endif
             <p class="mt-3 pb-1"><a href="{{ url('classifieds-general') }}" class="text-sm font-semibold text-brand-700 underline">Browse all sectors</a></p>
-        </x-ui.hover-panel>
-        <x-ui.hover-panel id="rail-join" title="Join our community" class="{{ $outlined }} !p-5">
+        </x-ui.dock-panel>
+        <x-ui.dock-panel id="rail-join" title="Join our community" icon="users">
             <p class="mt-1 text-sm text-ink-600">A free account lets you post listings and answer enquiries.</p>
             <div class="mt-4 pb-1">
                 @guest
@@ -363,10 +363,10 @@
                     <x-ui.button class="w-full" :href="url('dashboard')">Go to your dashboard</x-ui.button>
                 @endguest
             </div>
-        </x-ui.hover-panel>
+        </x-ui.dock-panel>
     </aside>
 
-    <aside aria-label="Banner ads" class="mt-6 space-y-6 xl:sticky xl:top-24 xl:order-3 xl:self-start">
+    <aside aria-label="Banner ads" class="mt-6 space-y-6 xl:sticky xl:top-24 xl:self-start">
         @foreach (['Banner ad space', 'Banner ad space', 'Banner ad space'] as $k => $slot)
             <a href="{{ url('advertising-products') }}" class="flex flex-col items-center justify-center gap-1 rounded-panel border border-dashed border-ink-300 bg-ink-50 p-4 text-center no-underline transition-colors duration-150 hover:border-brand-500 hover:bg-brand-50 {{ $k === 1 ? 'min-h-56' : 'min-h-40' }}">
                 <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">Ad</span>
@@ -447,7 +447,7 @@
             @foreach ($jumps as $id => $label)
                 <li class="shrink-0"><a href="#{{ $id }}" :aria-current="active === '{{ $id }}' ? 'true' : null"
                     :class="active === '{{ $id }}' ? 'bg-brand-500 text-white' : 'text-ink-800 hover:bg-ink-100'"
-                    class="block whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold no-underline transition-colors duration-150">{{ $label }}</a></li>
+                    class="block whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-wide no-underline transition-colors duration-150">{{ $label }}</a></li>
             @endforeach
         </ul>
     </nav>
