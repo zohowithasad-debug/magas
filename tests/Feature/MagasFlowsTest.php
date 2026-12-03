@@ -2,8 +2,20 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Ad, Country, Lead, NetworkMember, User};
+use App\Models\Ad;
+use App\Models\Country;
+use App\Models\Industry;
+use App\Models\Lead;
+use App\Models\NetworkMember;
+use App\Models\Opportunity;
+use App\Models\Post;
+use App\Models\ServicePackage;
+use App\Models\State;
+use App\Models\Subscriber;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class MagasFlowsTest extends TestCase
@@ -86,7 +98,7 @@ class MagasFlowsTest extends TestCase
 
     private function admin(): User
     {
-        \Spatie\Permission\Models\Role::findOrCreate('admin');
+        Role::findOrCreate('admin');
 
         return User::factory()->create()->assignRole('admin');
     }
@@ -166,7 +178,7 @@ class MagasFlowsTest extends TestCase
 
     public function test_package_enquiry_creates_lead_and_unknown_package_404s(): void
     {
-        $pkg = \App\Models\ServicePackage::create(['name' => 'Auditing', 'slug' => 'auditing', 'tier' => 'package', 'price' => 500]);
+        $pkg = ServicePackage::create(['name' => 'Auditing', 'slug' => 'auditing', 'tier' => 'package', 'price' => 500]);
         $this->get('/services-packages/auditing')->assertOk()->assertSee('Auditing');
         $this->post('/enquiry-store', ['type' => 'package', 'id' => $pkg->id, 'name' => 'Sam', 'email' => 's@example.com', 'message' => 'Hi'])
             ->assertSessionHas('status');
@@ -187,7 +199,7 @@ class MagasFlowsTest extends TestCase
     {
         $this->post('/newsletter', ['email' => 'A@Example.com'])->assertSessionHas('newsletter');
         $this->post('/newsletter', ['email' => 'a@example.com'])->assertSessionHas('newsletter');
-        $this->assertSame(1, \App\Models\Subscriber::count());
+        $this->assertSame(1, Subscriber::count());
         $this->post('/newsletter', ['email' => 'nope'])->assertSessionHasErrors('email');
     }
 
@@ -215,10 +227,10 @@ class MagasFlowsTest extends TestCase
     public function test_provider_search_filters_by_industry_and_state_and_lists_states(): void
     {
         $country = Country::create(['name' => 'UAE', 'slug' => 'uae']);
-        $dubai = \App\Models\State::create(['country_id' => $country->id, 'name' => 'Dubai', 'slug' => 'dubai']);
-        $bank = \App\Models\Industry::create(['name' => 'Banking', 'slug' => 'banking']);
-        $oil = \App\Models\Industry::create(['name' => 'Mining', 'slug' => 'mining']);
-        $make = fn ($title, $industry) => Ad::create(['type' => 'pro_standard', 'country_id' => $country->id, 'state_id' => $dubai->id, 'industry_id' => $industry->id, 'title' => $title, 'slug' => \Illuminate\Support\Str::slug($title), 'status' => 'published']);
+        $dubai = State::create(['country_id' => $country->id, 'name' => 'Dubai', 'slug' => 'dubai']);
+        $bank = Industry::create(['name' => 'Banking', 'slug' => 'banking']);
+        $oil = Industry::create(['name' => 'Mining', 'slug' => 'mining']);
+        $make = fn ($title, $industry) => Ad::create(['type' => 'pro_standard', 'country_id' => $country->id, 'state_id' => $dubai->id, 'industry_id' => $industry->id, 'title' => $title, 'slug' => Str::slug($title), 'status' => 'published']);
         $make('Bank Person', $bank);
         $make('Miner Person', $oil);
 
@@ -350,7 +362,7 @@ class MagasFlowsTest extends TestCase
     public function test_active_filter_chips_link_to_the_page_without_that_filter(): void
     {
         $country = Country::create(['name' => 'UAE', 'slug' => 'uae']);
-        \App\Models\State::create(['country_id' => $country->id, 'name' => 'Dubai', 'slug' => 'dubai']);
+        State::create(['country_id' => $country->id, 'name' => 'Dubai', 'slug' => 'dubai']);
 
         $html = $this->get('/sme?q=abc&country=uae&state=dubai')->assertOk()->assertSee('Country: UAE')->assertSee('Location: Dubai')->assertSee('Keyword: abc')->getContent();
 
@@ -522,8 +534,8 @@ class MagasFlowsTest extends TestCase
     public function test_opportunity_cards_show_a_compact_investment_range_only_when_one_exists(): void
     {
         $country = Country::create(['name' => 'UAE', 'slug' => 'uae']);
-        \App\Models\Opportunity::create(['title' => 'Cafe for sale', 'slug' => 'cafe', 'country_id' => $country->id, 'summary' => 's', 'investment_min' => 40000, 'investment_max' => 1200000]);
-        \App\Models\Opportunity::create(['title' => 'Unpriced deal', 'slug' => 'unpriced', 'country_id' => $country->id, 'summary' => 's']);
+        Opportunity::create(['title' => 'Cafe for sale', 'slug' => 'cafe', 'country_id' => $country->id, 'summary' => 's', 'investment_min' => 40000, 'investment_max' => 1200000]);
+        Opportunity::create(['title' => 'Unpriced deal', 'slug' => 'unpriced', 'country_id' => $country->id, 'summary' => 's']);
 
         $html = $this->get('/')->assertOk()->getContent();
 
@@ -534,8 +546,8 @@ class MagasFlowsTest extends TestCase
     public function test_opportunity_page_shows_facts_and_related_deals_and_skips_a_missing_range(): void
     {
         $country = Country::create(['name' => 'UAE', 'slug' => 'uae']);
-        $priced = \App\Models\Opportunity::create(['title' => 'Cafe for sale', 'slug' => 'cafe', 'country_id' => $country->id, 'summary' => 'A busy cafe', 'body' => 'Full details here', 'investment_min' => 40000, 'investment_max' => 1200000]);
-        $unpriced = \App\Models\Opportunity::create(['title' => 'Unpriced deal', 'slug' => 'unpriced', 'country_id' => $country->id, 'summary' => 's']);
+        $priced = Opportunity::create(['title' => 'Cafe for sale', 'slug' => 'cafe', 'country_id' => $country->id, 'summary' => 'A busy cafe', 'body' => 'Full details here', 'investment_min' => 40000, 'investment_max' => 1200000]);
+        $unpriced = Opportunity::create(['title' => 'Unpriced deal', 'slug' => 'unpriced', 'country_id' => $country->id, 'summary' => 's']);
 
         $this->get('/opportunities/cafe')->assertOk()
             ->assertSee('40,000 to 1,200,000')
@@ -550,8 +562,8 @@ class MagasFlowsTest extends TestCase
 
     public function test_blog_cards_show_a_date_and_a_read_time_worked_out_from_the_text(): void
     {
-        \App\Models\Post::create(['title' => 'Long read', 'slug' => 'long-read', 'kind' => 'blog', 'excerpt' => 'e', 'body' => str_repeat('word ', 1000), 'published_at' => now()->subDay()]);
-        \App\Models\Post::create(['title' => 'Short note', 'slug' => 'short-note', 'kind' => 'blog', 'excerpt' => 'e', 'body' => 'just a few words', 'published_at' => now()->subHours(2)]);
+        Post::create(['title' => 'Long read', 'slug' => 'long-read', 'kind' => 'blog', 'excerpt' => 'e', 'body' => str_repeat('word ', 1000), 'published_at' => now()->subDay()]);
+        Post::create(['title' => 'Short note', 'slug' => 'short-note', 'kind' => 'blog', 'excerpt' => 'e', 'body' => 'just a few words', 'published_at' => now()->subHours(2)]);
 
         $this->get('/')->assertOk()->assertSee('5 min read')->assertSee('1 min read')->assertSee(now()->subDay()->format('j M Y'));
     }
@@ -573,7 +585,7 @@ class MagasFlowsTest extends TestCase
         }
     }
 
-    public function test_pick_a_product_is_one_row_of_eight_compact_tiles_in_the_live_order(): void
+    public function test_pick_a_product_has_eight_compact_tiles_in_the_live_order_four_across_in_the_centre_column(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
         preg_match('#<section id="advertising".*?</section>#s', $html, $m);
@@ -583,7 +595,8 @@ class MagasFlowsTest extends TestCase
         $this->assertMatchesRegularExpression('#SMEs.*PRO(?:\'|&\#039;)s.*Opportunities.*Classifieds.*Whitepapers.*Blogs.*Service packages.*Elite Network#s', $tiles);
         $this->assertSame(3, preg_match_all('#badge-verified[^>]*>Free<#', $tiles));   // PRO's, Classifieds, Blogs, as on the live site
         $this->assertStringNotContainsString('$', $tiles, 'Prices belong on the Advertise page, not in this row');
-        $this->assertStringContainsString('lg:grid-cols-8', $tiles);                                    // a single row on wide screens
+        $this->assertStringContainsString('sm:grid-cols-4', $tiles);                                    // four across: the centre column sits between two side rails
+        $this->assertStringNotContainsString('lg:grid-cols-8', $tiles);
     }
 
     public function test_main_sections_have_centred_titles_with_an_underline(): void
@@ -629,5 +642,32 @@ class MagasFlowsTest extends TestCase
         $this->assertStringContainsString('aria-label="Scroll right"', $m[0]);
         $this->assertStringContainsString('absolute start-0 top-1/2', $m[0]);   // the arrows sit on the row's edges, not in a header
         $this->assertStringContainsString('List in SMEs', $m[0]);
+    }
+
+    public function test_home_body_has_enquiry_sectors_and_banner_rails_around_the_main_sections(): void
+    {
+        Industry::create(['name' => 'Legal', 'slug' => 'legal']);
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // The main sections come first in the page (good for search engines and phones); wide screens move the rails beside them.
+        $this->assertLessThan(strpos($html, 'Send your enquiry'), strpos($html, 'Pick a product to advertise'));
+        $this->assertLessThan(strpos($html, 'Sectors we specialise'), strpos($html, 'Recent'));
+        $this->assertStringContainsString('xl:grid-cols-[14rem_minmax(0,1fr)_11rem]', $html);
+
+        preg_match('#<aside aria-label="Enquiry and sectors".*?</aside>#s', $html, $left);
+        $this->assertStringContainsString('action="'.url('contact-us').'"', $left[0]);            // reuses the existing enquiry endpoint
+        $this->assertStringContainsString('Sign up free', $left[0]);
+        $this->assertStringContainsString('?industry=', $left[0]);                                // each sector links to the filtered listings
+
+        preg_match('#<aside aria-label="Banner ads".*?</aside>#s', $html, $right);
+        $this->assertSame(3, substr_count($right[0], 'Banner ad space'));
+        $this->assertStringContainsString(url('advertising-products'), $right[0]);
+    }
+
+    public function test_enquiry_from_the_home_page_rail_is_saved_as_a_lead(): void
+    {
+        $this->post('/contact-us', ['name' => 'Rail Visitor', 'email' => 'rail@example.com', 'message' => 'Hello from the home page'])->assertRedirect();
+
+        $this->assertDatabaseHas('leads', ['email' => 'rail@example.com', 'source' => 'contact']);
     }
 }

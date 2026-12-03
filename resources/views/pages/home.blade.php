@@ -113,9 +113,12 @@
             ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network', null],
         ];
     @endphp
+    {{-- Body: main sections in the middle, enquiry and sectors on the left, banner space on the right (wide screens). --}}
+    <div class="xl:grid xl:grid-cols-[14rem_minmax(0,1fr)_11rem] xl:items-start xl:gap-6">
+    <div class="min-w-0 xl:order-2">
     <section id="advertising" class="{{ $sectionGap }} {{ $tinted }}">
         <x-ui.section-header title="Pick a product to advertise" />
-        <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+        <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             @foreach ($tiles as [$label, $icon, $path, $badge])
                 <li>
                     <a href="{{ url($path) }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center">
@@ -321,6 +324,49 @@
         </div>
         <p class="mt-4 text-center"><x-ui.button variant="secondary" size="sm" :href="url('blog')">View more</x-ui.button></p>
     </section>
+
+    </div>
+
+    <aside aria-label="Enquiry and sectors" class="mt-6 space-y-6 xl:order-1">
+        <section aria-labelledby="rail-enquiry" class="{{ $outlined }} !p-5">
+            <h2 id="rail-enquiry" class="font-display text-display-sm">Send your enquiry</h2>
+            <p class="mt-1 text-sm text-ink-600">Tell us what you need and the team will get back to you.</p>
+            <div class="mt-4"><x-flash /><x-lead-form :action="url('contact-us')" button="Send enquiry" /></div>
+        </section>
+        <section aria-labelledby="rail-sectors" class="{{ $tinted }} !p-5">
+            <h2 id="rail-sectors" class="font-display text-display-sm">Sectors we specialise</h2>
+            @if ($industries->isNotEmpty())
+            <ul class="mt-3 space-y-1">
+                @foreach ($industries->take(8) as $industry)
+                    <li><a href="{{ url('classifieds-general') }}?industry={{ $industry->slug }}" class="block rounded-control px-2 py-1.5 text-sm text-ink-800 no-underline hover:bg-white">{{ $industry->name }}</a></li>
+                @endforeach
+            </ul>
+            @endif
+            <p class="mt-3"><a href="{{ url('classifieds-general') }}" class="text-sm font-semibold text-brand-700 underline">Browse all sectors</a></p>
+        </section>
+        <section aria-labelledby="rail-join" class="{{ $outlined }} !p-5">
+            <h2 id="rail-join" class="font-display text-display-sm">Join our community</h2>
+            <p class="mt-1 text-sm text-ink-600">A free account lets you post listings and answer enquiries.</p>
+            <div class="mt-4">
+                @guest
+                    <x-ui.button class="w-full" :href="route('register')">Sign up free</x-ui.button>
+                @else
+                    <x-ui.button class="w-full" :href="url('dashboard')">Go to your dashboard</x-ui.button>
+                @endguest
+            </div>
+        </section>
+    </aside>
+
+    <aside aria-label="Banner ads" class="mt-6 space-y-6 xl:order-3 xl:sticky xl:top-24">
+        @foreach (['Banner ad space', 'Banner ad space', 'Banner ad space'] as $k => $slot)
+            <a href="{{ url('advertising-products') }}" class="flex flex-col items-center justify-center gap-1 rounded-panel border border-dashed border-ink-300 bg-ink-50 p-4 text-center no-underline transition-colors duration-150 hover:border-brand-500 hover:bg-brand-50 {{ $k === 1 ? 'min-h-56' : 'min-h-40' }}">
+                <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">Ad</span>
+                <span class="font-display text-display-sm text-ink-900">{{ $slot }}</span>
+                <span class="text-sm font-semibold text-brand-700">Advertise with us</span>
+            </a>
+        @endforeach
+    </aside>
+    </div>
 
     {{-- 10. Elite Network: the same directory as the Network page --}}
     <section id="network" data-reveal class="{{ $sectionGap }} {{ $outlined }} text-center" x-data="{ tab: 'Clients' }">

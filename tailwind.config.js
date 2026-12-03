@@ -53,7 +53,7 @@ export default {
                 'display-md': ['1.75rem', { lineHeight: '1.15', letterSpacing: '-0.01em', fontWeight: '600' }],
                 'display-sm': ['1.25rem', { lineHeight: '1.25', fontWeight: '600' }],
             },
-            maxWidth: { page: '76rem', prose: '62ch' },
+            maxWidth: { page: '90rem', prose: '62ch' },
         },
     },
 
