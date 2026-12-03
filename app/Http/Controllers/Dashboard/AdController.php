@@ -3,8 +3,13 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Ad, Category, City, Country, State};
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AdController extends Controller
@@ -35,6 +40,7 @@ class AdController extends Controller
         $data = $this->validated($request);
         $request->user()->ads()->create($data + [
             'slug' => $this->slugFor($data['title']),
+            'image' => $request->file('image')?->store('listings', 'public'),
             'status' => 'pending', // admin approves before it goes public
         ]);
 
@@ -52,7 +58,7 @@ class AdController extends Controller
     {
         $this->authorizeOwner($ad);
         $data = $this->validated($request);
-        $ad->update($data + ['slug' => $this->slugFor($data['title']), 'status' => 'pending']);
+        $ad->update($data + ['slug' => $this->slugFor($data['title']), 'status' => 'pending', 'image' => $this->imageAfterUpdate($request, $ad)]);
 
         return redirect()->route('dashboard.ads.index')->with('status', 'Listing updated and sent for review.');
     }
@@ -60,14 +66,22 @@ class AdController extends Controller
     public function destroy(Ad $ad)
     {
         $this->authorizeOwner($ad);
+        $this->deleteUploadedImage($ad);
         $ad->delete();
 
         return back()->with('status', 'Listing deleted.');
     }
 
     // JSON for dependent dropdowns (same idea as the live site's get-city-by-state).
-    public function states(Country $country) { return $country->states()->orderBy('name')->get(['id', 'name']); }
-    public function cities(State $state) { return $state->cities()->orderBy('name')->get(['id', 'name']); }
+    public function states(Country $country)
+    {
+        return $country->states()->orderBy('name')->get(['id', 'name']);
+    }
+
+    public function cities(State $state)
+    {
+        return $state->cities()->orderBy('name')->get(['id', 'name']);
+    }
 
     private function slugFor(string $title): string
     {
@@ -79,9 +93,34 @@ class AdController extends Controller
         abort_unless($ad->user_id === auth()->id(), 403);
     }
 
+    /** A new upload replaces the old image; the "remove" box clears it; otherwise the image is kept. */
+    private function imageAfterUpdate(Request $request, Ad $ad): ?string
+    {
+        if ($request->hasFile('image')) {
+            $this->deleteUploadedImage($ad);
+
+            return $request->file('image')->store('listings', 'public');
+        }
+        if ($request->boolean('remove_image')) {
+            $this->deleteUploadedImage($ad);
+
+            return null;
+        }
+
+        return $ad->image;
+    }
+
+    /** Only files this form stored are deleted. The demo artwork under public/images is never touched. */
+    private function deleteUploadedImage(Ad $ad): void
+    {
+        if ($ad->image && str_starts_with($ad->image, 'listings/')) {
+            Storage::disk('public')->delete($ad->image);
+        }
+    }
+
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'type' => 'required|in:sme,classified,job,pro_standard',
             'category_id' => 'nullable|exists:categories,id',
             'country_id' => 'required|exists:countries,id',
@@ -92,7 +131,14 @@ class AdController extends Controller
             'contact_email' => 'nullable|email|max:190',
             'contact_phone' => 'nullable|string|max:40',
             'website' => 'nullable|url|max:190',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:max_width=5000,max_height=5000',
+            'remove_image' => 'nullable|boolean',
         ]);
+
+        // The upload and the remove box are handled separately, so they must not reach mass assignment.
+        unset($data['image'], $data['remove_image']);
+
+        return $data;
     }
 
     private function formData(Ad $ad): array

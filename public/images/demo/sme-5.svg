@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Company artwork">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#161d45"/><stop offset="1" stop-color="#0f7a4e"/></linearGradient></defs>
+<rect width="640" height="320" fill="url(#g)"/>
+<rect x="30" y="158" width="34" height="162" rx="4" fill="#98a6ea" opacity="0.25"/>
+<rect x="80" y="121" width="34" height="199" rx="4" fill="#98a6ea" opacity="0.3"/>
+<rect x="130" y="234" width="34" height="86" rx="4" fill="#98a6ea" opacity="0.35"/>
+<rect x="180" y="197" width="34" height="123" rx="4" fill="#98a6ea" opacity="0.4"/>
+<rect x="230" y="160" width="34" height="160" rx="4" fill="#98a6ea" opacity="0.45"/>
+<rect x="280" y="123" width="34" height="197" rx="4" fill="#98a6ea" opacity="0.25"/>
+<rect x="330" y="236" width="34" height="84" rx="4" fill="#98a6ea" opacity="0.3"/>
+<rect x="380" y="199" width="34" height="121" rx="4" fill="#98a6ea" opacity="0.35"/>
+<rect x="430" y="162" width="34" height="158" rx="4" fill="#98a6ea" opacity="0.4"/>
+<rect x="480" y="125" width="34" height="195" rx="4" fill="#98a6ea" opacity="0.45"/>
+<rect x="530" y="238" width="34" height="82" rx="4" fill="#98a6ea" opacity="0.25"/>
+<rect x="580" y="201" width="34" height="119" rx="4" fill="#98a6ea" opacity="0.3"/>
+<circle cx="520" cy="80" r="38" fill="#e0a526" opacity=".9"/>
+</svg>

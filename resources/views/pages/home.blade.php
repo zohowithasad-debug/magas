@@ -167,7 +167,7 @@
             <ul x-ref="row" @scroll.passive="sync()" @keydown.arrow-right.prevent="$refs.row.scrollBy({left: 320, behavior: 'smooth'})" @keydown.arrow-left.prevent="$refs.row.scrollBy({left: -320, behavior: 'smooth'})" class="scroller flex snap-x gap-4 relative overflow-x-auto pb-2 [scrollbar-width:thin]" :class="{ 'has-left': ! atStart, 'at-end': atEnd }" tabindex="0" aria-label="Latest SME listings">
                 @forelse ($smes as $ad)
                     <li class="w-64 shrink-0 snap-start"><a href="{{ $ad->url() }}" class="group flex h-full flex-col rounded-panel bg-paper-raised p-4 text-ink-800 transition-[transform,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:shadow-[0_18px_30px_-16px_rgb(0_0_0/0.6)] active:scale-[0.99]">
-                        <x-ui.monogram :name="$ad->title" class="h-20 w-full text-2xl !rounded-control" />
+                        <x-ui.ad-photo :ad="$ad" class="h-20 w-full text-2xl !rounded-control" />
                         <h3 class="mt-3 font-display text-display-sm text-brand-700">{{ $ad->title }}</h3>
                         <p class="mt-1 text-xs text-ink-600">Industry: {{ $ad->industry?->name ?? 'General' }}</p>
                         <p class="text-xs text-ink-600">Service type: {{ $ad->category?->name ?? 'Others' }}</p>
@@ -193,7 +193,7 @@
                 <div class="mt-4 grid gap-4 md:grid-cols-3">
                     @forelse ($list as $ad)
                         <x-ui.card :href="$ad->url()" lift class="flex items-center gap-4 !p-4">
-                            <x-ui.monogram :name="$ad->title" class="size-16 text-xl !rounded-full" />
+                            <x-ui.ad-photo :ad="$ad" class="size-16 text-xl !rounded-full" />
                             <div class="min-w-0 flex-1">
                                 <p class="truncate font-display text-display-sm" title="{{ $ad->title }}">{{ $ad->title }}</p>
                                 <p class="truncate text-sm font-medium text-brand-700">{{ $ad->category?->name ?? 'Others' }}</p>

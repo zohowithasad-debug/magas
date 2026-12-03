@@ -13,15 +13,18 @@
                 @php
                     $initials = collect(preg_split('/[\s,&]+/', trim($ad->title)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
                     $tone = 'opp-tone-'.(crc32($ad->title) % 4);
+                    $isPro = in_array($ad->type, ['pro_standard', 'pro_premium']);
+                    $imageUrl = $ad->imageUrl();
                 @endphp
                 <div class="relative">
                     <div class="opp-cover {{ $tone }} !h-28 sm:!h-36">
+                        @if ($imageUrl && ! $isPro)<img src="{{ $imageUrl }}" alt="" decoding="async" class="absolute inset-0 z-0 size-full object-cover">@endif
                         <div class="relative z-10 flex items-start justify-between gap-2 p-4">
                             <x-ui.badge class="!bg-white/15 !text-white !ring-white/25 backdrop-blur-md">{{ $ad->typeLabel() }}</x-ui.badge>
                             @if ($ad->is_featured)<span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm">Featured</span>@endif
                         </div>
                     </div>
-                    <span aria-hidden="true" class="opp-mark absolute bottom-0 start-6 z-20 flex size-16 translate-y-1/2 items-center justify-center rounded-panel border border-white/60 bg-white font-display text-2xl font-bold text-ink-900 shadow-[0_16px_30px_-14px_rgb(22_29_69/0.65)]">{{ $initials }}</span>
+                    <span aria-hidden="true" class="opp-mark absolute bottom-0 start-6 z-20 flex size-16 translate-y-1/2 items-center justify-center overflow-hidden rounded-panel border border-white/60 bg-white font-display text-2xl font-bold text-ink-900 shadow-[0_16px_30px_-14px_rgb(22_29_69/0.65)]">@if ($imageUrl && $isPro)<img src="{{ $imageUrl }}" alt="" decoding="async" class="size-full object-cover">@else{{ $initials }}@endif</span>
                 </div>
                 <div class="flex flex-wrap items-start gap-5 px-6 pb-6 pt-12">
                     <div class="min-w-0 flex-1">

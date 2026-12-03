@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Company artwork">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1233"/><stop offset="1" stop-color="#2d3a8f"/></linearGradient></defs>
+<rect width="640" height="320" fill="url(#g)"/>
+<polyline points="30,260 120,220 210,235 300,160 400,175 500,100 610,60" fill="none" stroke="#e0a526" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="30,260 120,220 210,235 300,160 400,175 500,100 610,60 610,320 30,320" fill="#6c7ede" opacity=".18"/>
+<circle cx="30" cy="260" r="7" fill="#fff"/>
+<circle cx="120" cy="220" r="7" fill="#fff"/>
+<circle cx="210" cy="235" r="7" fill="#fff"/>
+<circle cx="300" cy="160" r="7" fill="#fff"/>
+<circle cx="400" cy="175" r="7" fill="#fff"/>
+<circle cx="500" cy="100" r="7" fill="#fff"/>
+<circle cx="610" cy="60" r="7" fill="#fff"/>
+</svg>

@@ -2,7 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\{Ad, Category, City, Country, Opportunity, Post, ServicePackage, State, User};
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\Industry;
+use App\Models\NetworkMember;
+use App\Models\Opportunity;
+use App\Models\Post;
+use App\Models\Product;
+use App\Models\ServicePackage;
+use App\Models\State;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
@@ -50,9 +61,9 @@ class DatabaseSeeder extends Seeder
             Category::create(['name' => $c, 'slug' => Str::slug($c)]);
         }
         foreach (config('content.industries') as $i) {
-            \App\Models\Industry::create(['name' => $i, 'slug' => Str::slug($i)]);
+            Industry::create(['name' => $i, 'slug' => Str::slug($i)]);
         }
-        $industryIds = \App\Models\Industry::pluck('id');
+        $industryIds = Industry::pluck('id');
 
         $cities = City::with('state.country')->get();
         $categoryIds = Category::pluck('id');
@@ -61,7 +72,7 @@ class DatabaseSeeder extends Seeder
             $city = $cities->random();
             $type = fake()->randomElement(['sme', 'sme', 'classified', 'job', 'pro_standard', 'pro_premium']);
             $title = $type === 'job'
-                ? 'Wanted ' . fake()->jobTitle()
+                ? 'Wanted '.fake()->jobTitle()
                 : (in_array($type, ['sme', 'pro_standard', 'pro_premium']) ? fake()->company() : fake()->sentence(5));
             Ad::create([
                 'type' => $type,
@@ -71,7 +82,7 @@ class DatabaseSeeder extends Seeder
                 'state_id' => $city->state_id,
                 'city_id' => $city->id,
                 'title' => $title,
-                'slug' => Str::slug($title) . '-' . $i,
+                'slug' => Str::slug($title).'-'.$i,
                 'description' => fake()->paragraphs(3, true),
                 'contact_email' => fake()->safeEmail(),
                 'contact_phone' => fake()->phoneNumber(),
@@ -87,7 +98,7 @@ class DatabaseSeeder extends Seeder
                 'category_id' => $categoryIds->random(),
                 'country_id' => Country::inRandomOrder()->value('id'),
                 'title' => $title,
-                'slug' => Str::slug($title) . "-$i",
+                'slug' => Str::slug($title)."-$i",
                 'summary' => fake()->sentence(18),
                 'body' => fake()->paragraphs(4, true),
                 'industry_id' => $industryIds->random(),
@@ -101,7 +112,7 @@ class DatabaseSeeder extends Seeder
             $title = fake()->sentence(7);
             Post::create([
                 'title' => $title,
-                'slug' => Str::slug($title) . "-$i",
+                'slug' => Str::slug($title)."-$i",
                 'excerpt' => fake()->sentence(20),
                 'body' => fake()->paragraphs(5, true),
                 'published_at' => now()->subDays($i),
@@ -112,7 +123,7 @@ class DatabaseSeeder extends Seeder
             $title = fake()->sentence(6);
             $city = $cities->random();
             Post::create([
-                'kind' => 'whitepaper', 'title' => $title, 'slug' => Str::slug($title) . "-wp$i",
+                'kind' => 'whitepaper', 'title' => $title, 'slug' => Str::slug($title)."-wp$i",
                 'excerpt' => fake()->sentence(20), 'body' => fake()->paragraphs(5, true),
                 'category_id' => $categoryIds->random(), 'city_id' => $city->id,
                 'views' => fake()->numberBetween(300, 1800), 'published_at' => now()->subDays($i),
@@ -135,13 +146,13 @@ class DatabaseSeeder extends Seeder
             ['package-listing', 'Service package listing', 'listing', null, 39900, 6, false],
             ['whitepaper-listing', 'Whitepaper listing', 'listing', null, 49900, 6, false],
         ] as [$code, $name, $kind, $plan, $cents, $months, $active]) {
-            \App\Models\Product::create(['code' => $code, 'name' => $name, 'kind' => $kind, 'plan' => $plan, 'price_cents' => $cents, 'period_months' => $months, 'active' => $active]);
+            Product::create(['code' => $code, 'name' => $name, 'kind' => $kind, 'plan' => $plan, 'price_cents' => $cents, 'period_months' => $months, 'active' => $active]);
         }
-        \App\Models\Ad::where('type', 'sme')->where('status', 'published')->update(['paid_until' => now()->addMonths(6)]);
+        Ad::where('type', 'sme')->where('status', 'published')->update(['paid_until' => now()->addMonths(6)]);
 
         // Clients named on the live MAGAS Network page. Logos arrive from the client; until then a monogram shows.
         foreach (['K.M. Trading', 'healthHworx', 'Master Heat Gulf Industrial Co. LLC', 'Pinnacle Packing Industries L.L.C.', 'Experts International Recruitment Services', 'Above Digital', 'Cranmore', 'Splendour', 'Relactant', 'Gale Pacific', 'Confident Engineering', 'Murdoch University'] as $i => $name) {
-            \App\Models\NetworkMember::create(['name' => $name, 'type' => 'client', 'sort' => $i]);
+            NetworkMember::create(['name' => $name, 'type' => 'client', 'sort' => $i]);
         }
 
         // Demo data for the tester account, so the dashboard has something to show.
@@ -167,5 +178,7 @@ class DatabaseSeeder extends Seeder
 
         ServicePackage::create(['name' => 'PRO Standard', 'slug' => 'pro-standard', 'tier' => 'standard', 'price' => 499]);
         ServicePackage::create(['name' => 'PRO Premium', 'slug' => 'pro-premium', 'tier' => 'premium', 'price' => 1499]);
+
+        $this->call(AdImageSeeder::class);
     }
 }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Profile photo placeholder">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff3e9"/><stop offset="1" stop-color="#9fd8bd"/></linearGradient></defs>
+<rect width="320" height="320" fill="url(#b)"/>
+<path d="M92 150c0-62 30-92 68-92s68 30 68 92v70h-34v-60H126v60H92z" fill="#5b3a21"/>
+<path d="M40 320c4-62 48-96 120-96s116 34 120 96z" fill="#0f7a4e"/>
+<path d="M132 214h56v34c-10 10-46 10-56 0z" fill="#a8734c"/>
+<ellipse cx="160" cy="150" rx="52" ry="62" fill="#a8734c"/>
+<path d="M106 140c4-44 28-60 56-60 30 0 52 20 54 60-14-24-34-34-58-34-22 0-38 10-52 34z" fill="#5b3a21"/>
+<circle cx="140" cy="154" r="4.5" fill="#2b2118"/><circle cx="180" cy="154" r="4.5" fill="#2b2118"/>
+<path d="M142 184c10 8 26 8 36 0" fill="none" stroke="#7a4b2e" stroke-width="4" stroke-linecap="round"/>
+</svg>

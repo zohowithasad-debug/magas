@@ -10,7 +10,7 @@
         <div class="grid gap-6 lg:grid-cols-3">
         <div class="min-w-0 lg:col-span-2">
             <x-flash />
-            <form method="post" class="panel space-y-5 p-6" action="{{ $ad->exists ? route('dashboard.ads.update', $ad) : route('dashboard.ads.store') }}">
+            <form method="post" enctype="multipart/form-data" class="panel space-y-5 p-6" action="{{ $ad->exists ? route('dashboard.ads.update', $ad) : route('dashboard.ads.store') }}">
                 @csrf @if ($ad->exists) @method('put') @endif
 
                 <x-ui.field name="type" label="Listing type" type="select" :required="true">
@@ -45,6 +45,17 @@
                     <x-ui.field name="contact_phone" label="Contact phone" type="tel" :value="$ad->contact_phone" />
                 </div>
                 <x-ui.field name="website" label="Website" type="url" :value="$ad->website" help="Start with https://" />
+
+                <div class="space-y-3">
+                    <x-ui.field name="image" label="Photo or company artwork" type="file" accept="image/jpeg,image/png,image/webp"
+                                help="A PRO profile photo, or the artwork or logo for a business listing. JPG, PNG or WebP, up to 2 MB." />
+                    @if ($ad->imageUrl())
+                        <div class="flex items-center gap-4">
+                            <img src="{{ $ad->imageUrl() }}" alt="Current image" class="size-20 rounded-control border border-ink-200 object-cover">
+                            <label class="flex items-center gap-2 text-sm text-ink-700"><input type="checkbox" name="remove_image" value="1" class="rounded border-ink-300 text-brand-600"> Remove this image</label>
+                        </div>
+                    @endif
+                </div>
 
                 <div class="flex gap-3">
                     <x-ui.button type="submit">{{ $ad->exists ? 'Save changes' : 'Submit for review' }}</x-ui.button>

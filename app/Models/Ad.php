@@ -4,20 +4,53 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Ad extends Model
 {
     protected $guarded = [];
+
     protected $casts = ['is_featured' => 'boolean', 'paid_until' => 'datetime'];
 
-    public function user() { return $this->belongsTo(User::class); }
-    public function category() { return $this->belongsTo(Category::class); }
-    public function industry() { return $this->belongsTo(Industry::class); }
-    public function country() { return $this->belongsTo(Country::class); }
-    public function state() { return $this->belongsTo(State::class); }
-    public function city() { return $this->belongsTo(City::class); }
-    public function leads() { return $this->morphMany(Lead::class, 'leadable'); }
-    public function enquiries() { return $this->morphMany(Lead::class, 'leadable')->where('source', 'enquiry'); }
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function industry()
+    {
+        return $this->belongsTo(Industry::class);
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function leads()
+    {
+        return $this->morphMany(Lead::class, 'leadable');
+    }
+
+    public function enquiries()
+    {
+        return $this->morphMany(Lead::class, 'leadable')->where('source', 'enquiry');
+    }
 
     public const TYPE_LABELS = [
         'sme' => 'SME', 'classified' => 'Classified', 'job' => 'Job',
@@ -25,9 +58,31 @@ class Ad extends Model
     ];
 
     /** SME listings are a paid product; the others are free. */
-    public function requiresPayment(): bool { return $this->type === 'sme'; }
+    public function requiresPayment(): bool
+    {
+        return $this->type === 'sme';
+    }
 
-    public function isPaid(): bool { return $this->paid_until?->isFuture() ?? false; }
+    public function isPaid(): bool
+    {
+        return $this->paid_until?->isFuture() ?? false;
+    }
+
+    /**
+     * Public URL of the PRO photo or SME artwork, or null when there is none (or the file is gone), so the
+     * caller can fall back to the letter badge. Demo artwork lives under public/images; uploads on the public disk.
+     */
+    public function imageUrl(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+        if (str_starts_with($this->image, 'images/')) {
+            return file_exists(public_path($this->image)) ? asset($this->image) : null;
+        }
+
+        return Storage::disk('public')->exists($this->image) ? asset('storage/'.$this->image) : null;
+    }
 
     public function typeLabel(): string
     {

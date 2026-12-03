@@ -5,7 +5,7 @@
 @endphp
 @if ($isPro)
     <x-ui.card :href="$ad->url()" lift class="flex items-center gap-4 !p-4">
-        <x-ui.monogram :name="$ad->title" class="size-16 text-xl !rounded-full" />
+        <x-ui.ad-photo :ad="$ad" class="size-16 text-xl !rounded-full" />
         <div class="min-w-0 flex-1">
             <p class="flex items-center gap-1.5 font-display text-display-sm"><span class="truncate" title="{{ $ad->title }}">{{ $ad->title }}</span>@if ($ad->type === 'pro_premium')<x-ui.icon name="award" class="size-4 shrink-0 text-brand-600" aria-label="Premium" />@endif</p>
             <p class="truncate text-sm font-medium text-brand-700">{{ $ad->category?->name ?? 'Others' }}</p>
@@ -20,7 +20,8 @@
     <div data-reveal style="--d: {{ min($index, 8) * 40 }}ms" class="h-full">
         <a href="{{ $ad->url() }}" class="opp-card panel panel-lift group flex h-full flex-col overflow-hidden !p-0">
             <div class="relative">
-                <div class="opp-cover {{ $tone }} !h-20">
+                <div class="opp-cover {{ $tone }} !h-24">
+                    @if ($url = $ad->imageUrl())<img src="{{ $url }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 z-0 size-full object-cover">@endif
                     <div class="relative z-10 flex items-start justify-between gap-2 p-2.5">
                         @if ($ad->is_featured)<span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 shadow-sm">Featured</span>@else<span></span>@endif
                     </div>
