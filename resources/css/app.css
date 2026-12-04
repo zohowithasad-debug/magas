@@ -194,6 +194,13 @@
 .slide-progress.is-paused { animation-play-state: paused; }
 @keyframes slide-fill { to { transform: scaleX(1); } }
 
+/* About page: slow orbiting rings and gently floating chips */
+.orbit-ring { animation: orbit-spin 48s linear infinite; }
+.orbit-ring-rev { animation: orbit-spin 72s linear infinite reverse; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+.float-y { animation: float-y 6s ease-in-out infinite; }
+@keyframes float-y { 50% { transform: translateY(-8px); } }
+
 
 /* Scroll reveal: content eases up as it enters the screen. Only active when JS has run (html.js). */
 html.js [data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out); transition-delay: var(--d, 0ms); }
@@ -216,6 +223,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
     .alert-in { transform: none; }
     html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
     .hero-surface::before, .band-dark::before, .corridor-line, .pulse-ring::after { animation: none; }
+    .orbit-ring, .orbit-ring-rev, .float-y { animation: none; }
     .btn-primary::after { display: none; }
     .opp-cover::before, .opp-mark { transition: none; }
     .panel-lift:hover { transform: none; }

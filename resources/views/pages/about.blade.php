@@ -5,37 +5,68 @@
     {{-- Intro --}}
     <section class="grid items-center gap-8 hero-surface rounded-panel border border-ink-200 p-6 sm:p-10 lg:grid-cols-5">
         <div class="lg:col-span-3">
-            <h1 class="text-display-lg sm:text-display-xl">About MAGAS</h1>
-            <p class="mt-3 font-display text-display-md text-ink-800">{{ $a['tagline'][0] }} {{ $a['tagline'][1] }}</p>
-            <p class="mt-5 max-w-prose text-lg leading-8 text-ink-800">{{ $a['blurb'] }}</p>
+            <span class="inline-flex -rotate-2 items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-stamp-brand">#Servicemedia</span>
+            <h1 class="mt-4 text-display-lg sm:text-display-xl">About MAGAS</h1>
+            <p class="mt-3 font-display text-display-md text-ink-800">
+                <span class="text-ink-500">{{ $a['tagline'][0] }}</span>
+                <span class="relative inline-block text-brand-700">{{ $a['tagline'][1] }}
+                    <svg class="absolute -bottom-2 start-0 h-2 w-full text-brand-500/70" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8c30-8 60 6 96-2s64 4 100-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                </span>
+            </p>
+            <p class="mt-6 max-w-prose text-lg leading-8 text-ink-800">{{ $a['blurb'] }}</p>
         </div>
-        <x-ui.corridor-hero icon="globe" class="hidden lg:col-span-2 lg:flex" />
+        {{-- Decorative: a globe with the three things MAGAS does drifting around it --}}
+        <div class="relative mx-auto hidden size-72 lg:col-span-2 lg:block" aria-hidden="true">
+            <div class="orbit-ring absolute inset-0 rounded-full border-2 border-dashed border-brand-300"></div>
+            <div class="orbit-ring-rev absolute inset-8 rounded-full border border-dashed border-ink-300"></div>
+            <div class="absolute inset-[4.5rem] flex items-center justify-center rounded-full bg-gradient-to-br from-brand-500 via-brand-700 to-ink-900 text-white shadow-stamp-brand"><x-ui.icon name="globe" class="size-12" /></div>
+            <span class="float-y absolute start-0 top-8 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink-900 shadow-stamp"><x-ui.icon name="megaphone" class="size-4 text-brand-600" />Leads</span>
+            <span class="float-y absolute end-0 top-28 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink-900 shadow-stamp [animation-delay:-2s]"><x-ui.icon name="briefcase" class="size-4 text-verified" />Services</span>
+            <span class="float-y absolute bottom-6 start-8 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink-900 shadow-stamp [animation-delay:-4s]"><x-ui.icon name="award" class="size-4 text-pending" />Network</span>
+        </div>
     </section>
 
     {{-- Service Media --}}
     <section class="mt-12 band-dark rounded-panel p-8 text-white sm:p-12" aria-labelledby="sm-h">
-        <h2 id="sm-h" class="font-display text-display-lg text-white">We defined the concept of "Service Media"</h2>
-        <blockquote class="mt-5 max-w-prose text-lg leading-8 text-ink-100">{{ $a['definition'] }}</blockquote>
-        @foreach ($a['definition_note'] as $note)<p class="mt-3 max-w-prose text-ink-300">{{ $note }}</p>@endforeach
+        <div class="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+            <div>
+                <h2 id="sm-h" class="font-display text-display-lg text-white">We defined the concept of "Service Media"</h2>
+                <blockquote class="mt-5 max-w-prose text-lg leading-8 text-ink-100">{{ $a['definition'] }}</blockquote>
+                @foreach ($a['definition_note'] as $note)<p class="mt-3 max-w-prose text-ink-300">{{ $note }}</p>@endforeach
+            </div>
+            <div class="hidden rotate-2 rounded-panel bg-white p-7 text-center shadow-stamp lg:block" aria-hidden="true">
+                <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">It's not</p>
+                <p class="mt-1 font-display text-display-md text-ink-400 line-through decoration-brand-500 decoration-[3px]">Social media</p>
+                <p class="mt-5 text-xs font-semibold uppercase tracking-wider text-ink-500">It's</p>
+                <p class="mt-1 font-display text-display-lg text-brand-700">#Servicemedia</p>
+            </div>
+        </div>
     </section>
 
     {{-- 360 ecosystem: six modules around one centre --}}
-    <section class="mt-16" aria-labelledby="eco-h">
+    <section class="mt-16 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="eco-h">
         <h2 id="eco-h" class="text-center text-display-md">{{ $a['ecosystem']['title'] }}</h2>
-        @php $mods = $a['ecosystem']['modules']; @endphp
+        @php
+            $mods = $a['ecosystem']['modules'];
+            $tones = ['bg-brand-50 text-brand-600', 'bg-verified-soft text-verified', 'bg-pending-soft text-pending', 'bg-ink-100 text-ink-800', 'bg-brand-100 text-brand-700', 'bg-verified-soft text-verified'];
+        @endphp
         <div class="mt-8 grid items-center gap-5 lg:grid-cols-[1fr_auto_1fr]">
-            @foreach ([array_slice($mods, 0, 3), null, array_slice($mods, 3, 3)] as $column)
+            @foreach ([array_slice($mods, 0, 3), null, array_slice($mods, 3, 3)] as $col => $column)
                 @if ($column === null)
-                    <div class="mx-auto flex size-64 flex-col items-center justify-center rounded-full border-2 border-dashed border-ink-300 bg-paper-raised p-6 text-center lg:order-none" role="img" aria-label="360 degree business ecosystem: {{ $a['ecosystem']['centre'] }}">
-                        <span class="font-display text-[3.5rem] font-bold leading-none text-ink-900">360°</span>
-                        <span class="mt-1 text-sm font-semibold text-ink-700">Your business ecosystem</span>
-                        <span class="mt-2 text-xs text-ink-600">{{ $a['ecosystem']['centre'] }}</span>
+                    <div class="relative mx-auto flex size-72 items-center justify-center" role="img" aria-label="360 degree business ecosystem: {{ $a['ecosystem']['centre'] }}">
+                        <div class="orbit-ring absolute inset-0 rounded-full border-2 border-dashed border-brand-300" aria-hidden="true"></div>
+                        <div class="orbit-ring-rev absolute inset-5 rounded-full border border-dashed border-ink-300" aria-hidden="true"></div>
+                        <div class="relative flex size-52 flex-col items-center justify-center rounded-full bg-gradient-to-br from-brand-500 via-brand-700 to-ink-900 p-6 text-center text-white shadow-stamp-brand">
+                            <span class="font-display text-[3.5rem] font-bold leading-none">360°</span>
+                            <span class="mt-1 text-sm font-semibold">Your business ecosystem</span>
+                            <span class="mt-2 text-xs text-brand-100">{{ $a['ecosystem']['centre'] }}</span>
+                        </div>
                     </div>
                 @else
                     <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-                        @foreach ($column as [$name, $icon, $text])
-                            <li class="panel flex gap-4 p-5">
-                                <span class="flex size-11 shrink-0 items-center justify-center rounded-panel bg-brand-50 text-brand-600"><x-ui.icon :name="$icon" class="size-6" /></span>
+                        @foreach ($column as $n => [$name, $icon, $text])
+                            <li class="panel panel-lift flex gap-4 p-5">
+                                <span class="flex size-11 shrink-0 items-center justify-center rounded-panel {{ $tones[$col === 0 ? $n : 3 + $n] }}"><x-ui.icon :name="$icon" class="size-6" /></span>
                                 <div><h3 class="font-display text-display-sm">{{ $name }}</h3><p class="mt-1 text-sm leading-6 text-ink-700">{{ $text }}</p></div>
                             </li>
                         @endforeach
@@ -46,39 +77,43 @@
     </section>
 
     {{-- Why MAGAS stands out: Service Media vs social media --}}
-    <section class="mt-16" aria-labelledby="why-h">
+    <section class="mt-16 rounded-panel border border-ink-200 bg-white p-6 sm:p-10" aria-labelledby="why-h">
         <h2 id="why-h" class="text-display-md">Why MAGAS stands out</h2>
         <p class="mt-3 max-w-prose leading-7 text-ink-700">{{ $a['comparison']['intro'] }}</p>
 
-        <div class="mt-6 overflow-hidden rounded-panel border border-ink-200 bg-paper-raised" role="table" aria-label="MAGAS Service Media compared with social media">
-            <div class="hidden grid-cols-[1fr_1.4fr_1.4fr] border-b border-ink-200 md:grid" role="row">
-                <div class="p-4" role="columnheader"><span class="sr-only">What matters</span></div>
-                <div class="bg-ink-900 p-4 font-display text-display-sm text-white" role="columnheader">MAGAS Service Media</div>
-                <div class="p-4 font-display text-display-sm text-ink-600" role="columnheader">Social media</div>
+        @php $rowIcons = ['target', 'shield', 'inbox', 'box', 'card', 'globe', 'users', 'award']; @endphp
+        <div class="mt-8" role="table" aria-label="MAGAS Service Media compared with social media">
+            <div class="hidden grid-cols-[1fr_10rem_1fr] items-center gap-4 md:grid" role="row">
+                <div class="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-6 py-3 text-center font-display text-display-sm text-white shadow-stamp-brand" role="columnheader">MAGAS Service Media</div>
+                <div class="text-center" aria-hidden="true"><span class="inline-flex size-11 items-center justify-center rounded-full bg-white font-display text-sm font-bold text-brand-700 shadow-stamp">VS</span></div>
+                <div class="rounded-2xl bg-ink-100 px-6 py-3 text-center font-display text-display-sm text-ink-600" role="columnheader">Social media</div>
             </div>
-            @foreach ($a['comparison']['rows'] as [$what, $us, $them])
-                <div class="grid border-b border-ink-100 last:border-b-0 md:grid-cols-[1fr_1.4fr_1.4fr]" role="row">
-                    <div class="p-4 font-semibold text-ink-900 md:py-5" role="rowheader">{{ $what }}</div>
-                    <div class="px-4 pb-3 text-sm leading-6 text-ink-800 md:bg-ink-50 md:py-5" role="cell"><span class="mb-0.5 block text-xs font-semibold text-brand-700 md:hidden">MAGAS Service Media</span>{{ $us }}</div>
-                    <div class="px-4 pb-4 text-sm leading-6 text-ink-600 md:py-5" role="cell"><span class="mb-0.5 block text-xs font-semibold text-ink-500 md:hidden">Social media</span>{{ $them }}</div>
+            @foreach ($a['comparison']['rows'] as $r => [$what, $us, $them])
+                <div class="mt-4 grid items-center gap-2 border-b border-ink-100 pb-4 last:border-b-0 md:mt-3 md:grid-cols-[1fr_10rem_1fr] md:gap-4 md:border-0 md:pb-0" role="row">
+                    <div class="flex items-center gap-3 font-semibold text-ink-900 md:col-start-2 md:row-start-1 md:flex-col md:gap-1 md:text-center md:text-sm" role="rowheader">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600" aria-hidden="true"><x-ui.icon :name="$rowIcons[$r % count($rowIcons)]" class="size-5" /></span>{{ $what }}
+                    </div>
+                    <div class="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-5 py-3 text-sm leading-6 text-white md:col-start-1 md:row-start-1 md:text-end" role="cell"><span class="mb-0.5 block text-xs font-semibold text-brand-100 md:hidden">MAGAS Service Media</span>{{ $us }}</div>
+                    <div class="rounded-2xl bg-ink-100 px-5 py-3 text-sm leading-6 text-ink-700 md:col-start-3 md:row-start-1" role="cell"><span class="mb-0.5 block text-xs font-semibold text-ink-500 md:hidden">Social media</span>{{ $them }}</div>
                 </div>
             @endforeach
         </div>
-        <p class="mt-5 max-w-prose leading-7 text-ink-700">{{ $a['comparison']['outro'] }}</p>
+        <p class="mt-6 max-w-prose leading-7 text-ink-700">{{ $a['comparison']['outro'] }}</p>
     </section>
 
     {{-- USP --}}
     <section class="mt-16 hero-surface rounded-panel border border-ink-200 px-6 py-12 text-center sm:px-12" aria-labelledby="usp-h">
-        <h2 id="usp-h" class="text-sm font-semibold text-ink-600">{{ $a['usp']['title'] }}</h2>
+        <span class="block font-display text-[5rem] leading-[0.6] text-brand-300" aria-hidden="true">“</span>
+        <h2 id="usp-h" class="mt-4 text-sm font-semibold text-ink-600">{{ $a['usp']['title'] }}</h2>
         <blockquote class="mx-auto mt-4 max-w-3xl font-display text-display-lg text-ink-900 sm:text-display-xl">{{ $a['usp']['quote'] }}</blockquote>
     </section>
 
     {{-- Who it helps --}}
-    <section class="mt-16" aria-labelledby="helps-h">
+    <section class="mt-16 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="helps-h">
         <h2 id="helps-h" class="text-display-md">How MAGAS helps</h2>
         <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($a['audiences'] as [$who, $icon, $what])
-                <li class="panel p-5">
+                <li class="panel panel-lift p-5">
                     <span class="flex size-11 items-center justify-center rounded-panel bg-gradient-to-br from-ink-700 to-ink-950 text-white shadow-[0_10px_20px_-10px_rgb(70_90_205/0.7)] ring-1 ring-brand-500/40"><x-ui.icon :name="$icon" class="size-5" /></span>
                     <h3 class="mt-4 font-display text-display-sm">{{ $who }}</h3>
                     <p class="mt-1 text-sm leading-6 text-ink-700">{{ $what }}</p>
