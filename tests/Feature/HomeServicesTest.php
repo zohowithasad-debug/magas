@@ -101,7 +101,7 @@ class HomeServicesTest extends TestCase
         $this->assertStringContainsString("\$dispatch('open-inquiry', { service: selected.name })", $html);   // opens the form on this page
         preg_match('#<main.*?</main>#s', $html, $main);
         $this->assertStringNotContainsString('contact-us?service=', $main[0]);                                  // nothing on the page sends the visitor away
-        $this->assertStringContainsString('x-show="selected"', $html);                                         // hidden until a service is picked
+        $this->assertStringContainsString('id="service-detail"', $html);                                       // the picked service sits beside the list, ready to inquire
     }
 
     public function test_services_with_a_page_of_their_own_offer_learn_more(): void
@@ -109,7 +109,7 @@ class HomeServicesTest extends TestCase
         $html = $this->get('/services-ala-cart')->assertOk()->getContent();
 
         $this->assertStringContainsString('href="'.url('accounting').'"', $html);                             // the Accounting group links to its page
-        $this->assertStringContainsString('url: null', $html);                                                // e.g. Forensic Audit has none, so it only offers the inquiry
+        $this->assertStringContainsString('\u0022url\u0022:null', $html);                                               // e.g. Forensic Audit has none, so it only offers the inquiry
         $this->assertStringContainsString('Learn more', $html);
     }
 
@@ -118,7 +118,7 @@ class HomeServicesTest extends TestCase
         $html = $this->get('/services-ala-cart')->assertOk()->getContent();
 
         foreach (config('content.service_catalogue') as $category => $groups) {
-            $this->assertStringContainsString('>'.$category.'</button>', $html);
+            $this->assertStringContainsString($category.'<span', $html);                 // the category tab, with its service count
             foreach ($groups as $heading => $items) {
                 if ($heading !== '') {
                     $this->assertStringContainsString($heading, $html, "$heading sub-category is listed");
