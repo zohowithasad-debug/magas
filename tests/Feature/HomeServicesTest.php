@@ -36,10 +36,10 @@ class HomeServicesTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
         preg_match('#<section id="advertising".*?</section>#s', $html, $m);
-        preg_match_all('#<li class="group relative">\s*<a href="([^"]+)"#', $m[0], $links);
+        preg_match_all('#<li class="group relative flip-scene">\s*<div class="flip-card[^"]*">\s*<a href="([^"]+)"#', $m[0], $links);
 
         $this->assertSame(
-            [url('sme'), url('pro-premium'), url('opportunities'), url('classifieds-general'), url('whitepaper-and-pr'), url('blog'), url('services-packages'), url('magas-network#apply')],
+            [url('landing/sme'), url('landing/premium'), url('landing/opportunity'), url('landing/classifieds'), url('landing/whitepaper'), url('landing/blog'), url('services-packages'), url('magas-network#apply')],
             $links[1],
         );
     }
@@ -179,7 +179,7 @@ class HomeServicesTest extends TestCase
 
         $this->assertStringContainsString('data-featured-product', $section);
         $this->assertStringContainsString('Featured product', $section);
-        $this->assertStringContainsString('href="'.url('sme').'" data-featured-product', $section);
+        $this->assertStringContainsString('href="'.url('landing/sme').'" data-featured-product', $section);
         $this->assertStringContainsString('$199', $section);                                                   // the price comes from the product data
         $this->assertStringContainsString('Advertise now', $section);
     }
@@ -188,11 +188,43 @@ class HomeServicesTest extends TestCase
     {
         config(['magas.featured_product' => 'Blogs']);
         $section = $this->section($this->get('/')->assertOk()->getContent(), 'advertising');
-        $this->assertMatchesRegularExpression('#href="'.preg_quote(url('blog'), '#').'" data-featured-product#', $section);
+        $this->assertMatchesRegularExpression('#href="'.preg_quote(url('landing/blog'), '#').'" data-featured-product#', $section);
         $this->assertStringContainsString('>Free<', $section);
 
         config(['magas.featured_product' => 'Nothing like this']);
         $this->assertStringNotContainsString('data-featured-product', $this->get('/')->assertOk()->getContent());
+    }
+
+    // ---- Landing pages, as on the live site ----
+
+    public function test_every_landing_page_of_the_live_site_exists_with_its_own_content(): void
+    {
+        $expect = ['sme' => 'Get found by buyers in India and the Arabian Gulf', 'premium' => 'Your skills deserve more than visibility', 'opportunity' => 'right investors', 'classifieds' => 'job openings', 'whitepaper' => 'Publish your expertise', 'blog' => 'Publish your story'];
+        foreach ($expect as $slug => $heading) {
+            $html = $this->get('/landing/'.$slug)->assertOk()->getContent();
+            $this->assertStringContainsString($heading, $html, $slug);
+            $this->assertStringContainsString('data-landing-cta', $html, $slug);
+            $this->assertStringContainsString('Frequently asked questions', $html, $slug);
+        }
+        $this->get('/landing/nothing-here')->assertNotFound();
+    }
+
+    public function test_landing_page_prices_match_the_live_site_and_the_period_picker_is_there(): void
+    {
+        foreach (['sme' => 199, 'premium' => 99, 'opportunity' => 299, 'whitepaper' => 499] as $slug => $price) {
+            $html = $this->get('/landing/'.$slug)->assertOk()->getContent();
+            $this->assertStringContainsString('base: '.$price, $html, $slug);
+            $this->assertStringContainsString('save 20%', $html, $slug);
+        }
+        $this->assertStringNotContainsString('data-landing-price', $this->get('/landing/blog')->getContent());   // free products show no price
+    }
+
+    public function test_premium_landing_page_compares_standard_and_premium(): void
+    {
+        $html = $this->get('/landing/premium')->assertOk()->getContent();
+        $this->assertStringContainsString('PRO Standard', $html);
+        $this->assertStringContainsString('Direct (full name + contact)', $html);
+        $this->assertStringContainsString('50 PRO Standard profile downloads free', $html);
     }
 
     // ---- Elite Network logos, as on the live site ----

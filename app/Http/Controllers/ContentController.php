@@ -53,4 +53,12 @@ class ContentController extends Controller
     {
         return view('pages.a-la-carte', ['catalogue' => config('content.service_catalogue'), 'details' => config('content.service_details')]);
     }
+
+    public function landing(string $slug)
+    {
+        $page = config('landing.'.$slug);
+        abort_unless(is_array($page), 404);
+
+        return view('pages.landing', ['page' => $page, 'slug' => $slug]);
+    }
 }

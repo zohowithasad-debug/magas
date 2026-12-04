@@ -151,6 +151,14 @@
     }
     .tile:focus-visible .tile-arrow { opacity: 1; transform: none; }
 
+    /* Product tiles flip to show their description on the back, as on the live site */
+    .flip-scene { perspective: 900px; }
+    .flip-card { transform-style: preserve-3d; transition: transform 550ms var(--ease-out); }
+    .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-back { transform: rotateY(180deg); }
+    @media (hover: hover) and (pointer: fine) { .flip-scene:hover .flip-card { transform: rotateY(180deg); } }
+    .flip-scene:focus-within .flip-card { transform: rotateY(180deg); }
+
     /* Tabs: one selected pill, quiet others */
     .tab { @apply btn btn-sm border border-ink-200 bg-paper-raised text-ink-700; }
     @media (hover: hover) { .tab:hover:not([aria-selected='true']):not([aria-pressed='true']):not(.is-active) { @apply border-ink-400 text-ink-900; } }
@@ -228,5 +236,6 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
     .opp-cover::before, .opp-mark { transition: none; }
     .panel-lift:hover { transform: none; }
     .tile:hover .tile-icon { transform: none; }
+    .flip-card { transition: none; }
     @starting-style { .alert-in { transform: none; } }
 }

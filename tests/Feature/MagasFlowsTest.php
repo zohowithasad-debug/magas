@@ -612,7 +612,7 @@ class MagasFlowsTest extends TestCase
         preg_match('#<section id="advertising".*?</section>#s', $html, $m);
         $tiles = $m[0];
 
-        $this->assertSame(8, substr_count($tiles, '<li class="group relative">'));
+        $this->assertSame(8, substr_count($tiles, '<li class="group relative flip-scene">'));
         $visible = preg_replace('#<div id="tile-tip-\d".*?</div>\s*</li>#s', '</li>', $tiles);      // the tiles as seen without hovering
         $visible = preg_replace('#<a [^>]*data-featured-product.*?</a>#s', '', $visible);              // and without the featured product advert under them
         $this->assertMatchesRegularExpression('#SMEs.*PRO(?:\'|&\#039;)s.*Opportunities.*Classifieds.*Whitepapers.*Blogs.*Service packages.*Elite Network#s', $tiles);

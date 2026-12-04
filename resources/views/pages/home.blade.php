@@ -113,8 +113,8 @@
     {{-- 3. Pick a product to advertise: one row of compact tiles --}}
     @php
         $tiles = [
-            ['SMEs', 'store', 'sme', null], ["PRO's", 'user', 'pro-premium', 'Free'], ['Opportunities', 'target', 'opportunities', null],
-            ['Classifieds', 'clipboard', 'classifieds-general', 'Free'], ['Whitepapers', 'file', 'whitepaper-and-pr', null], ['Blogs', 'pen', 'blog', 'Free'],
+            ['SMEs', 'store', 'landing/sme', null], ["PRO's", 'user', 'landing/premium', 'Free'], ['Opportunities', 'target', 'landing/opportunity', null],
+            ['Classifieds', 'clipboard', 'landing/classifieds', 'Free'], ['Whitepapers', 'file', 'landing/whitepaper', null], ['Blogs', 'pen', 'landing/blog', 'Free'],
             ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network#apply', null],
         ];
         // What each tile says when hovered, as on the live site: [product for the price, description, extra line]
@@ -136,25 +136,27 @@
                 @php
                     $tip = $tips[$label];
                     $product = $tip[0] ? collect($content['products'])->firstWhere('name', $tip[0]) : null;
-                    $tipPlace = $loop->first ? 'start-0 origin-top-left' : ($loop->last ? 'end-0 origin-top-right' : 'start-1/2 -translate-x-1/2 origin-top');
                 @endphp
-                <li class="group relative">
-                    <a href="{{ url($path) }}" aria-describedby="tile-tip-{{ $loop->index }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center lg:p-3">
-                        <span class="tile-icon flex size-12 items-center justify-center rounded-panel bg-brand-50 text-brand-600"><x-ui.icon :name="$icon" class="size-6" /></span>
-                        <span class="flex items-center gap-1 text-sm font-semibold text-ink-900">{{ $label }}<x-ui.icon name="arrow-right" class="tile-arrow size-3.5 text-brand-600" /></span>
-                        @if ($badge)<x-ui.badge tone="verified" class="-mt-1.5">{{ $badge }}</x-ui.badge>@endif
-                    </a>
-                    {{-- Hover card: appears on hover or keyboard focus, like the live site --}}
-                    <div id="tile-tip-{{ $loop->index }}" role="tooltip" class="tile-tip pointer-events-none invisible absolute top-0 z-30 min-h-full w-60 scale-95 rounded-panel border border-ink-200 bg-white p-4 text-start opacity-0 shadow-stamp transition duration-150 ease-out-strong group-focus-within:visible group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:visible group-hover:scale-100 group-hover:opacity-100 {{ $tipPlace }}">
-                        <p class="font-display text-display-sm text-ink-900">{{ $tip[0] ?? $label }}</p>
-                        <p class="mt-1 text-sm leading-6 text-ink-700">{{ $tip[1] }}</p>
-                        @if (! empty($tip[2]))<p class="mt-1 text-xs font-semibold text-pending">{{ $tip[2] }}</p>@endif
-                        @if ($product)
-                            <p class="mt-3 flex flex-wrap items-center gap-2">
-                                @if ($product['price'] === 'Free')<x-ui.badge tone="verified">Free</x-ui.badge>@else<span class="inline-flex rounded-full bg-ink-900 px-2.5 py-0.5 text-xs font-semibold text-white">{{ $product['price'] }}</span>@endif
-                                @if ($product['note'])<span class="text-xs text-ink-600">{{ $product['note'] }}</span>@endif
-                            </p>
-                        @endif
+                <li class="group relative flip-scene">
+                    <div class="flip-card relative h-full min-h-[12.5rem]">
+                        <a href="{{ url($path) }}" aria-describedby="tile-tip-{{ $loop->index }}" class="tile panel panel-lift flip-face absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center lg:p-3">
+                            <span class="tile-icon flex size-12 items-center justify-center rounded-panel bg-brand-50 text-brand-600"><x-ui.icon :name="$icon" class="size-6" /></span>
+                            <span class="flex items-center gap-1 text-sm font-semibold text-ink-900">{{ $label }}<x-ui.icon name="arrow-right" class="tile-arrow size-3.5 text-brand-600" /></span>
+                            @if ($badge)<x-ui.badge tone="verified" class="-mt-1.5">{{ $badge }}</x-ui.badge>@endif
+                        </a>
+                        {{-- Back of the card: the flip shows what the product is for, as on the live site --}}
+                        <div id="tile-tip-{{ $loop->index }}" role="tooltip" class="flip-face flip-back pointer-events-none invisible absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-panel border border-brand-500 bg-gradient-to-br from-brand-50 to-white p-3 text-center shadow-stamp transition-[visibility] delay-300 group-focus-within:visible group-focus-within:delay-0 group-hover:visible group-hover:delay-0">
+                            <p class="font-display text-sm font-semibold leading-tight text-ink-900">{{ $tip[0] ?? $label }}</p>
+                            <p class="text-[0.7rem] leading-snug text-ink-700">{{ $tip[1] }}</p>
+                            @if (! empty($tip[2]))<p class="text-[0.65rem] font-semibold leading-tight text-pending">{{ $tip[2] }}</p>@endif
+                            @if ($product)
+                                <p class="mt-0.5 flex flex-wrap items-center justify-center gap-1">
+                                    @if ($product['price'] === 'Free')<x-ui.badge tone="verified">Free</x-ui.badge>@else<span class="inline-flex rounded-full bg-ink-900 px-2 py-0.5 text-[0.7rem] font-semibold text-white">{{ $product['price'] }}</span>@endif
+                                    @if ($product['note'])<span class="text-[0.65rem] text-ink-600">{{ $product['note'] }}</span>@endif
+                                </p>
+                            @endif
+                            <p class="mt-1 text-[0.7rem] font-semibold text-brand-700">Learn more &rarr;</p>
+                        </div>
                     </div>
                 </li>
             @endforeach

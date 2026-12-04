@@ -49,6 +49,7 @@ Route::get('/solutions', [ContentController::class, 'solutions']);
 Route::get('/magas-network', [NetworkController::class, 'index']);
 Route::get('/downloads', [ContentController::class, 'downloads']);
 Route::get('/services-ala-cart', [ContentController::class, 'alaCarte']);
+Route::get('/landing/{slug}', [ContentController::class, 'landing'])->where('slug', '[a-z-]+');
 Route::get('/services-packages', [ServicePackageController::class, 'index']);
 Route::get('/services-packages/{package}', [ServicePackageController::class, 'show']);
 

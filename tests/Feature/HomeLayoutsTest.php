@@ -189,7 +189,7 @@ class HomeLayoutsTest extends TestCase
         foreach (['/', '/home-classic'] as $url) {
             preg_match('#<section id="advertising".*?</section>#s', $this->get($url)->assertOk()->getContent(), $m);
             $this->assertStringContainsString('lg:grid-cols-8', $m[0], $url);
-            $this->assertSame(8, substr_count($m[0], '<li class="group relative">'), $url);
+            $this->assertSame(8, substr_count($m[0], '<li class="group relative flip-scene">'), $url);
         }
     }
 
@@ -251,13 +251,15 @@ class HomeLayoutsTest extends TestCase
         $this->assertStringContainsString('Subject to MAGAS evaluation and onboarding.', $cards[7]);
     }
 
-    public function test_the_edge_tiles_keep_their_hover_cards_on_screen(): void
+    public function test_the_description_is_on_the_back_of_the_tile_it_belongs_to(): void
     {
-        $cards = $this->hoverCards();
-
-        $this->assertStringContainsString('start-0', $cards[0]);                                    // first tile: card lines up with its left edge
-        $this->assertStringContainsString('end-0', $cards[7]);                                      // last tile: with its right edge
-        $this->assertStringContainsString('-translate-x-1/2', $cards[3]);                           // the others are centred under the tile
+        foreach ($this->hoverCards() as $card) {
+            $this->assertStringContainsString('flip-back', $card);                                  // the back face of that same tile
+            $this->assertStringContainsString('absolute inset-0', $card);                            // exactly covering it, never hanging below
+        }
+        $css = file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('.flip-scene:hover .flip-card { transform: rotateY(180deg)', $css);
+        $this->assertStringContainsString('.flip-card { transition: none; }', $css);                // reduced motion: no spin
     }
 
     public function test_the_tile_section_does_not_clip_its_hover_cards(): void

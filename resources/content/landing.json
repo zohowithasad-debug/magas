@@ -1,0 +1,807 @@
+{
+  "sme": {
+    "title": "Get found by buyers in India and the Arabian Gulf",
+    "meta": "List your business on the MAGAS B2B marketplace and reach buyers across India, UAE, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman.",
+    "eyebrow": "B2B marketplace: India & GCC",
+    "product": "SMEs",
+    "icon": "store",
+    "lead": "A MAGAS SME Listing puts your business page in front of buyers and partners in India, UAE, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman. Enquiries come straight to you.",
+    "cta": {
+      "label": "List your business",
+      "url": "dashboard/ads/create?type=sme"
+    },
+    "note": "Running since 2010. Listings from SMEs, startups and services firms across India and the GCC.",
+    "challenge": {
+      "eyebrow": "The real challenge for SMEs today",
+      "title": "Good work doesn't bring in clients by itself.",
+      "paragraphs": [
+        "You built the service and it works. Your current clients would say so. But new ones mostly show up when a friend mentions you or someone happens to see one of your posts.",
+        "That holds for a while. Then a referral slows down, a quarter goes quiet, and you start wondering where the next client comes from.",
+        "Ads cost money you'd rather put back into the business. A website that ranks takes months and someone who knows how to build it. A listing on a platform buyers already search skips both."
+      ],
+      "points": [
+        [
+          "No listing, no shortlist",
+          "Buyers and procurement teams search by service and city. If you're not on the page they search, they never see your name."
+        ],
+        [
+          "Posts expire, listings stay up",
+          "A social post is gone in a few days. Your listing sits there and gets found months later, in another country if that's where the buyer is."
+        ],
+        [
+          "A competitor with a profile gets the call first",
+          "If they're listed and you're not, the buyer rings them. You never find out it happened."
+        ]
+      ]
+    },
+    "features": {
+      "title": "One profile, seen across India and the Gulf",
+      "intro": "The SME Listing is your own business page on the MAGAS B2B marketplace. Buyers search it by industry, service and location. When one of them wants what you sell, they contact you.",
+      "items": [
+        {
+          "title": "Your business page",
+          "text": "Services, industry, location, contact details and logo on one searchable page. Share the link on LinkedIn or in your email."
+        },
+        {
+          "title": "India + GCC reach",
+          "text": "Shows up for buyers and partners in India, UAE, Saudi Arabia, Bahrain, Qatar, Kuwait and Oman. One listing covers all seven."
+        },
+        {
+          "title": "Found by industry",
+          "text": "Indexed by industry, service and location. A buyer in Riyadh searching for freight forwarders finds the freight forwarders."
+        },
+        {
+          "title": "Enquiries to you",
+          "text": "Buyers contact you directly through the listing. No agent sits in between, so every enquiry lands with you and nobody else."
+        },
+        {
+          "title": "Live in about 2 days",
+          "text": "Send us your details and we tidy the page, then send you a preview. Target is 48 hours from your completed form."
+        },
+        {
+          "title": "Edit any time",
+          "text": "New service, new phone number, new city. Change it yourself whenever you need to, no request to raise and no waiting on us."
+        }
+      ]
+    },
+    "pricing": {
+      "title": "One price. Three months.",
+      "text": "SME Listing: $199 for the GCC and everywhere else (₹16,700 + GST in India). That covers your full business page, visibility across India and the GCC, buyer enquiries, and edits whenever you want. Works out to about $2.20 a day.",
+      "price": 199,
+      "unit": "per 3 months",
+      "note": "India: pay by UPI, card or net banking, GST invoice sent after. GCC: international cards."
+    },
+    "difference": {
+      "title": "On the market since 2010.",
+      "intro": "MAGAS has connected businesses and professionals across India and the GCC since 2010. The listing is where you start. Advertising, managed services, opportunities, whitepapers and networking sit behind it for when you want more.",
+      "items": [
+        {
+          "title": "Around since 2010",
+          "text": "Buyers, partners and corporate clients already use the platform, and each listing shows its view count. You don't wait for an audience to build."
+        },
+        {
+          "title": "Two regions, one listing",
+          "text": "Indian businesses can reach buyers in the Gulf. Gulf businesses can find vendors in India. Same page, same price."
+        },
+        {
+          "title": "Priced for SMEs",
+          "text": "$199 for three months, one plan on this page. Renew only if it's working for you."
+        },
+        {
+          "title": "More when you want it",
+          "text": "Advertising, managed services, Premium and Elite plans, whitepapers, networking. Add them after your first enquiries, or never."
+        }
+      ],
+      "closing": "You get a profile and a network that has been running for 16 years."
+    },
+    "audience": {
+      "title": "If your customers are other businesses, this fits.",
+      "intro": "A small consultancy can use it. So can a manufacturer with a sales team. What matters is that you sell to companies.",
+      "list_title": "Who should list",
+      "list": [
+        "Startups after their first B2B clients",
+        "SMEs who want more inbound enquiries",
+        "IT, legal, finance, HR, marketing and logistics providers",
+        "Manufacturers and traders going into new markets",
+        "Agencies, consultancies and professional firms",
+        "Founders setting up in India or the GCC",
+        "UAE businesses looking for Indian vendors or clients",
+        "Indian businesses expanding into the GCC"
+      ],
+      "industries": "IT, finance, healthcare, legal, construction, engineering, education, logistics, manufacturing, real estate, hospitality, consulting, recruitment, media and advertising, and more."
+    },
+    "faq": [
+      [
+        "What exactly is a MAGAS SME Listing?",
+        "It's a dedicated business profile page on the MAGAS B2B marketplace, visible to buyers, partners and professionals across India and the GCC. It showcases your business, services and contact information to people actively searching for what you offer."
+      ]
+    ],
+    "final": {
+      "title": "Buyers pick from the businesses they can see",
+      "text": "Fill the form, pay, send your details. Your listing then runs for 3 months in front of buyers in India and the Gulf. Most of the work is the 5 minutes you spend on your details.",
+      "cta": "List my business"
+    }
+  },
+  "premium": {
+    "title": "Your skills deserve more than visibility.",
+    "meta": "PRO Premium: a verified, full-profile listing so the right clients in India and the GCC find you, trust you and hire you.",
+    "eyebrow": "MAGAS PRO Premium",
+    "product": "PRO's",
+    "icon": "user",
+    "lead": "A verified, full-profile listing on India and GCC's trusted B2B platform, so the right clients find you, trust you, and hire you.",
+    "cta": {
+      "label": "Create your PRO Premium profile",
+      "url": "pro-premium"
+    },
+    "note": "1-year listing. Direct mode (full name and contact displayed). Premium dashboard included.",
+    "features": {
+      "title": "Be found. Be trusted. Get hired.",
+      "intro": "Businesses across India, UAE, Saudi Arabia, Bahrain, Kuwait, Oman and Qatar use MAGAS to find and hire professionals. PRO Premium ensures your profile is complete, credible and contactable.",
+      "items": [
+        {
+          "title": "Full visibility",
+          "text": "Your full name and contact info shown directly, with no hidden details."
+        },
+        {
+          "title": "Global reach",
+          "text": "Connect with verified businesses across 7 countries from one profile."
+        },
+        {
+          "title": "Verified platform",
+          "text": "Every profile is verified. Businesses hire here because they trust who they find."
+        }
+      ]
+    },
+    "included": {
+      "title": "Everything in PRO Premium",
+      "items": [
+        {
+          "title": "Direct mode profile",
+          "text": "Full name and contact info visible to all businesses, so clients reach you without barriers."
+        },
+        {
+          "title": "Classified job post",
+          "text": "Publish job vacancies and connect with suitable candidates through job listings."
+        },
+        {
+          "title": "50 PRO Standard profile downloads free",
+          "text": "Access up to 50 full profiles of other professionals at no extra cost."
+        },
+        {
+          "title": "MAGAS Analytics, free",
+          "text": "Track profile views and engagement to monitor your listing performance."
+        },
+        {
+          "title": "Broadcast",
+          "text": "Send announcements to the MAGAS network to promote availability or services."
+        },
+        {
+          "title": "Chats",
+          "text": "Message interested clients directly from your dashboard."
+        },
+        {
+          "title": "Network",
+          "text": "Build professional connections within the MAGAS Indo-GCC ecosystem."
+        },
+        {
+          "title": "Elite upgrade eligibility",
+          "text": "Gateway to brand licensing, commissions and mandated project access."
+        }
+      ]
+    },
+    "pricing": {
+      "title": "Explore pricing options",
+      "text": "PRO Premium gives you a full-visibility, verified profile for the period you choose.",
+      "price": 99,
+      "unit": "for 3 months",
+      "note": ""
+    },
+    "steps": {
+      "title": "From sign-up to getting hired",
+      "items": [
+        "Sign up or log in at magas.services.",
+        "Navigate to PRO Premium and activate your listing.",
+        "Build your profile: resume, services, industry, achievements and target geographies.",
+        "Go live in Direct mode. Your full profile is immediately searchable across India and the GCC.",
+        "Clients find you and reach out directly. No friction, no middlemen.",
+        "Use your Premium dashboard (Broadcast, Chats, Network) to stay active and engaged.",
+        "Track performance with MAGAS Analytics and refine your profile.",
+        "Eligible to apply for MAGAS Elite Network membership."
+      ]
+    },
+    "compare": {
+      "title": "Why the upgrade matters",
+      "head": [
+        "",
+        "PRO Standard",
+        "PRO Premium"
+      ],
+      "rows": [
+        [
+          "Profile mode",
+          "Incognito (initials only)",
+          "Direct (full name + contact)"
+        ],
+        [
+          "Listing validity",
+          "Lifetime",
+          "As per package duration"
+        ],
+        [
+          "Contact info",
+          "Hidden",
+          "Fully visible, always"
+        ],
+        [
+          "Analytics",
+          "–",
+          "Included"
+        ],
+        [
+          "Profile downloads",
+          "$9 to unlock",
+          "Up to 50 free"
+        ],
+        [
+          "Broadcast / Chats / Network",
+          "–",
+          "Included"
+        ],
+        [
+          "Elite upgrade eligibility",
+          "–",
+          "Eligible"
+        ]
+      ]
+    },
+    "audience": {
+      "title": "Who should use PRO Premium",
+      "intro": "",
+      "list_title": "Ideal for",
+      "list": [
+        "Independent professionals: consultants, advisors and specialists who want to be found by businesses globally",
+        "Freelancers: designers, developers, writers, translators and project-based professionals",
+        "Proprietors and entrepreneurs: solo service owners building credibility and reach across India and the GCC",
+        "Sector specialists in finance, IT, legal, HR, healthcare, engineering, accounting and other fields",
+        "Professionals targeting the GCC: India-based professionals looking to attract clients in UAE, Saudi Arabia, Qatar, Kuwait, Oman or Bahrain",
+        "Aspiring Elite members: PRO Premium is required before applying for MAGAS Elite Network membership"
+      ],
+      "industries": ""
+    },
+    "faq": [
+      [
+        "What is MAGAS PRO Premium?",
+        "An advanced listing plan that gives professionals a full-visibility, verified profile in Direct mode, searchable by businesses across India and 6 GCC countries for one full year."
+      ]
+    ],
+    "final": {
+      "title": "Be found, be trusted, get hired",
+      "text": "Create your PRO Premium profile and let the right clients come to you.",
+      "cta": "Create your PRO Premium profile"
+    }
+  },
+  "opportunity": {
+    "title": "Get your opportunity in front of the right investors, across India and GCC.",
+    "meta": "List your opportunity on MAGAS and reach investors, buyers and partners across India, UAE, Saudi Arabia and beyond.",
+    "eyebrow": "Deal and opportunity listings: India & GCC",
+    "product": "Opportunities",
+    "icon": "target",
+    "lead": "MAGAS Opportunities connects enterprises and franchisors with investors, buyers and partners across India, UAE, Saudi Arabia and beyond. List your opportunity. Get discovered. Take your next big move forward.",
+    "cta": {
+      "label": "List your opportunity",
+      "url": "opportunities"
+    },
+    "note": "Trusted by enterprises, franchisors and promoters across India and GCC. Est. 2010.",
+    "challenge": {
+      "eyebrow": "The real challenge today",
+      "title": "A strong opportunity doesn't automatically find the right investor.",
+      "paragraphs": [
+        "You've built a business worth expanding, a franchise worth scaling, or a deal worth funding. But if the right investors and buyers can't find it, it stays exactly where it is.",
+        "Most enterprises and franchisors rely on personal networks, brokers and referrals to raise capital or find buyers. It works until you need to reach beyond who you already know.",
+        "What you need is a platform that puts your opportunity directly in front of investors who are already looking to deploy capital."
+      ],
+      "points": [
+        [
+          "Invisible without a listing",
+          "Without a dedicated listing, your opportunity stays invisible to investors, buyers and corporates actively searching for deals like yours."
+        ],
+        [
+          "Networks run dry",
+          "Personal networks eventually run dry. A listing on an established investor network keeps circulating your opportunity, consistently, across geographies."
+        ],
+        [
+          "Others are already visible",
+          "Other enterprises are already circulating their deals within active investor circles. Every day without visibility is an introduction you didn't get."
+        ]
+      ]
+    },
+    "features": {
+      "title": "One listing. A global investor network. Real deal flow.",
+      "intro": "The MAGAS Opportunities listing is a dedicated deal profile on one of the most active investor-facing marketplaces for India and GCC, built to circulate your opportunity, generate enquiries and connect you with serious investors and buyers.",
+      "items": [
+        {
+          "title": "Full-page deal synopsis",
+          "text": "A dedicated, full-page profile for your opportunity, built around one feature image and a downloadable file for supporting documents, brochures or term sheets."
+        },
+        {
+          "title": "Direct or incognito publishing",
+          "text": "Publish under your business identity for full visibility, or list in Incognito mode to test investor interest while keeping your business confidential."
+        },
+        {
+          "title": "Premium dashboard tools",
+          "text": "Chat directly with interested parties, broadcast updates, and tap into the MAGAS Network to generate qualified leads and enquiries."
+        },
+        {
+          "title": "Free self-promotion edits",
+          "text": "Update your listing anytime at no extra cost, with the opportunity to get featured on the MAGAS home page."
+        },
+        {
+          "title": "MAGAS listing analytics",
+          "text": "Track how your opportunity is performing with dedicated analytics on views and engagement."
+        },
+        {
+          "title": "Investor network circulation",
+          "text": "Your deal doesn't just sit on a page. It is actively circulated within the MAGAS investor network, extending its reach well beyond the website."
+        }
+      ]
+    },
+    "pricing": {
+      "title": "Explore pricing options for opportunities",
+      "text": "Upgrade your Opportunities experience with a free Premium package.",
+      "price": 299,
+      "unit": "for 3 months",
+      "note": ""
+    },
+    "difference": {
+      "title": "Not just a listings page. An investor network built for deal-making.",
+      "intro": "MAGAS has been connecting businesses, investors and professionals across India and GCC since 2010. An Opportunities listing plugs into more than a webpage: it plugs into an active investor ecosystem.",
+      "items": [
+        {
+          "title": "Established platform, real investor traffic",
+          "text": "Over a decade of operations means your opportunity reaches a real, established base of investors, buyers and enterprises already active on the network."
+        },
+        {
+          "title": "Cross-geography reach",
+          "text": "MAGAS bridges India and GCC, giving your opportunity exposure across two of the world's most dynamic investment regions at once."
+        },
+        {
+          "title": "Confidentiality on your terms",
+          "text": "Choose Direct publishing for full visibility, or Incognito mode to test investor appetite discreetly, without disclosing your business identity."
+        },
+        {
+          "title": "More than a listing",
+          "text": "MAGAS is a complete business ecosystem, with advertising solutions, managed services, whitepapers and elite investor networking alongside your listing."
+        }
+      ],
+      "closing": "When you list your opportunity on MAGAS, you're not posting an ad. You're plugging into an active investor network."
+    },
+    "audience": {
+      "title": "Built for enterprises and franchisors ready to make their next move",
+      "intro": "The MAGAS Opportunities listing is designed for established businesses, franchise owners and promoters ready to develop their business, branch out, sell off or raise capital, and want serious investors and partners to take notice.",
+      "list_title": "Who it's for",
+      "list": [
+        "Enterprises looking to raise capital or bring in strategic investors",
+        "Franchisors looking to branch out and appoint new franchise partners",
+        "Business owners planning a partial or complete sell-off",
+        "Companies expanding operations into new markets across India or GCC",
+        "Promoters exploring joint ventures, mergers or strategic partnerships",
+        "Established businesses seeking a credible platform to reach serious buyers and investors"
+      ],
+      "industries": "Real estate, information technology, healthcare, manufacturing, construction and engineering, hospitality and franchising, consumer goods and retail, trading, education, logistics, and more."
+    },
+    "faq": [
+      [
+        "What exactly is a MAGAS Opportunities listing?",
+        "It's a dedicated, full-page deal synopsis on the MAGAS platform, visible to investors, buyers and partners across India and GCC. It showcases your opportunity through a description, one feature image and a downloadable file, along with dashboard tools to manage the enquiries you receive."
+      ]
+    ],
+    "final": {
+      "title": "Put your opportunity where investors are looking",
+      "text": "The enterprises and franchisors moving fastest aren't necessarily the strongest. They're the most visible. It takes minutes to set up, and the right introduction could be one enquiry away.",
+      "cta": "List my opportunity now"
+    }
+  },
+  "classifieds": {
+    "title": "Post your business requirements and job openings, free, across India and GCC.",
+    "meta": "MAGAS Classifieds is a free listing space for business requirements and job openings across India, UAE, Saudi Arabia and the wider GCC.",
+    "eyebrow": "Free classifieds: India & GCC",
+    "product": "Classifieds",
+    "icon": "clipboard",
+    "lead": "MAGAS Classifieds is a free listing space where SMEs, startups, service providers and recruiters can advertise business requirements and job openings, all in one place. Reach buyers, partners and job seekers across India, UAE, Saudi Arabia and the wider GCC, without spending on ads.",
+    "cta": {
+      "label": "Post a classified free",
+      "url": "dashboard/ads/create?type=classified"
+    },
+    "note": "Trusted by SMEs, startups, recruiters and service providers across India and GCC. Est. 2010. Free listings, real reach.",
+    "challenge": {
+      "eyebrow": "The real challenge today",
+      "title": "Great opportunities don't announce themselves.",
+      "paragraphs": [
+        "You may have a business requirement to advertise, a service to promote, or a role to fill. But if it doesn't reach the right audience, it goes nowhere.",
+        "Traditional advertising and premium job portals cost money you'd rather put into your business. Word of mouth and social posts only go so far, and interest fades fast.",
+        "What you need is a free, active platform where buyers, partners and job seekers are already looking."
+      ],
+      "points": [
+        [
+          "Invisible without a listing",
+          "Without a listing, your business requirement or job opening stays invisible to buyers and job seekers who are actively searching."
+        ],
+        [
+          "Works round the clock",
+          "A classified ad on an established platform keeps working for you round the clock, unlike a social post that disappears in a day."
+        ],
+        [
+          "Others are already posting",
+          "Competitors and other recruiters are already posting free classifieds and job ads. Every day without one is an opportunity missed."
+        ]
+      ]
+    },
+    "features": {
+      "title": "One platform. Two classifieds. Real business and hiring opportunities.",
+      "intro": "MAGAS Classifieds gives you a free, searchable space to post General Business Classifieds and Job Posts, tagged by industry and location so the right audience finds you.",
+      "items": [
+        {
+          "title": "Free general classifieds",
+          "text": "Advertise business requirements, services, products or opportunities at zero cost."
+        },
+        {
+          "title": "Free job posting",
+          "text": "Publish job openings and reach candidates across India and GCC without recruitment fees."
+        },
+        {
+          "title": "India + GCC visibility",
+          "text": "Listings are visible across India, UAE, Saudi Arabia, Bahrain, Qatar, Kuwait and Oman."
+        },
+        {
+          "title": "Industry and location targeting",
+          "text": "Every ad is tagged by industry and by country and location, so it reaches the audience actively looking for it."
+        },
+        {
+          "title": "Direct enquiries and applications",
+          "text": "Interested buyers or candidates reach out to you directly through your listing, with no middlemen."
+        },
+        {
+          "title": "Easy to post, easy to manage",
+          "text": "Create your listing in minutes and update or manage it anytime from your MAGAS dashboard."
+        }
+      ]
+    },
+    "difference": {
+      "title": "Not just classifieds. A business ecosystem built for growth.",
+      "intro": "MAGAS has been connecting businesses and professionals across India and GCC since 2010. Classifieds is one part of a wider ecosystem built to help SMEs, startups and recruiters compete and grow.",
+      "items": [
+        {
+          "title": "Free of cost, no hidden charges",
+          "text": "Both Classifieds General and Job Posts are free to publish on MAGAS. No listing fee, no subscription needed to get started."
+        },
+        {
+          "title": "Established platform, real traffic",
+          "text": "Over a decade of operations means a real, established audience of buyers, recruiters and job seekers actively using the platform."
+        },
+        {
+          "title": "Cross-geography reach",
+          "text": "MAGAS bridges India and GCC, giving your listing exposure across two of the world's most dynamic business regions at once."
+        },
+        {
+          "title": "More than a classified listing",
+          "text": "Advertising solutions, managed services, opportunities, whitepapers and elite networking are all reachable from the same platform."
+        }
+      ],
+      "closing": ""
+    },
+    "audience": {
+      "title": "Built for businesses, recruiters and service providers alike",
+      "intro": "MAGAS Classifieds is designed for anyone with a business requirement to advertise or a role to fill, from a solo startup to a growing mid-sized firm.",
+      "list_title": "Who it's for",
+      "list": [
+        "Startups and SMEs advertising business requirements, products or services",
+        "Recruiters and HR teams hiring across India and GCC",
+        "Service providers: IT, legal, finance, HR, marketing, logistics and more",
+        "Manufacturers and trading companies looking for buyers or partners",
+        "Entrepreneurs entering the India or GCC market",
+        "Businesses in UAE looking for Indian vendor or client connections",
+        "Job seekers and professionals looking for verified opportunities across GCC and India"
+      ],
+      "industries": "Information technology, finance, healthcare, legal, construction, engineering, education, logistics, manufacturing, real estate, hospitality, consulting, recruitment, media and advertising, trading, retail, and more."
+    },
+    "faq": [
+      [
+        "How does MAGAS help SMEs and recruiters?",
+        "The MAGAS online business ecosystem gives startups, SMEs and recruiters a platform to post free classified ads and job openings, promoting their business and hiring needs across the GCC and India."
+      ]
+    ],
+    "final": {
+      "title": "Stop waiting to be found. Post your classified ad today.",
+      "text": "Whether you're advertising a business requirement or hiring your next team member, MAGAS puts you in front of the right audience, for free, across India and GCC. It takes minutes to post. The reach starts immediately.",
+      "cta": "Post your free classified ad now"
+    }
+  },
+  "whitepaper": {
+    "title": "Publish your expertise. Reach a targeted business audience. Generate meaningful enquiries.",
+    "meta": "MAGAS Whitepapers gives professionals, innovators, researchers and PR agencies a dedicated platform to publish authoritative content across India and GCC.",
+    "eyebrow": "Digital whitepaper publishing: India & GCC",
+    "product": "Whitepapers",
+    "icon": "file",
+    "lead": "MAGAS Whitepapers gives professionals, innovators, researchers and PR agencies a dedicated platform to publish authoritative content and present it to relevant audiences across India and GCC. Publish a full-page write-up with one featured image and a downloadable file, access Premium dashboard tools, build valuable connections and strengthen your content's digital visibility.",
+    "cta": {
+      "label": "Publish a whitepaper",
+      "url": "whitepaper-and-pr"
+    },
+    "note": "$499 for 3 months. Built for professionals, innovators, researchers and PR agencies across India and GCC. Est. 2010.",
+    "challenge": {
+      "eyebrow": "The real challenge today",
+      "title": "Valuable research has limited impact if the right audience never discovers it.",
+      "paragraphs": [
+        "You may have original research, industry insights, an innovative idea or an expert perspective worth sharing. But publishing the document alone does not ensure that decision-makers will find it.",
+        "Research papers, reports and thought-leadership content often remain buried on internal websites, cloud folders or social media feeds with limited long-term visibility.",
+        "What you need is a dedicated publishing space that presents your expertise professionally while connecting your content with an active business network."
+      ],
+      "points": [
+        [
+          "Hidden without a page",
+          "Without a dedicated publishing page, valuable research and professional insights may remain inaccessible to the audiences that could benefit from them."
+        ],
+        [
+          "A file alone lacks context",
+          "A downloadable document alone provides limited context. A full-page write-up helps readers understand the purpose, value and relevance of your whitepaper before accessing it."
+        ],
+        [
+          "Every day is a missed chance",
+          "Every day your content remains difficult to discover is a missed opportunity to build authority, create connections and generate enquiries."
+        ]
+      ]
+    },
+    "features": {
+      "title": "One whitepaper page. Premium networking tools. Greater digital reach.",
+      "intro": "MAGAS Whitepapers provides a professional digital space to introduce, publish and promote research, thought leadership, industry analysis and innovation-focused content.",
+      "items": [
+        {
+          "title": "Full-page whitepaper write-up",
+          "text": "Present your whitepaper through a dedicated full-page write-up that explains the topic, purpose, key insights and value of the publication."
+        },
+        {
+          "title": "Featured image",
+          "text": "Add one relevant featured image to give your publication a strong visual identity."
+        },
+        {
+          "title": "Downloadable file upload",
+          "text": "Upload your complete whitepaper, report, research document, study or presentation for interested readers to access."
+        },
+        {
+          "title": "Free listing edits",
+          "text": "Update your whitepaper page during its active validity period without paying an additional editing fee."
+        },
+        {
+          "title": "Service media posts",
+          "text": "Add relevant media posts to promote your publication and highlight key findings within the MAGAS ecosystem."
+        },
+        {
+          "title": "Homepage feature opportunity",
+          "text": "Your whitepaper may be considered for additional visibility on the MAGAS home page, depending on relevance, quality and platform selection."
+        },
+        {
+          "title": "PAAS networking benefits",
+          "text": "Use the MAGAS platform ecosystem to develop professional connections around your subject, expertise or service area."
+        },
+        {
+          "title": "PAAS service delivery benefits",
+          "text": "Your whitepaper can help introduce the expertise or professional services behind the publication, creating opportunities for further discussions and enquiries."
+        },
+        {
+          "title": "Integrated off-page SEO benefit",
+          "text": "Publishing on MAGAS creates an additional external digital reference for your content, which can complement your existing content marketing."
+        },
+        {
+          "title": "Premium user dashboard",
+          "text": "Direct chats with interested customers, broadcast updates to your network, MAGAS Network access for leads and enquiries, and lead and enquiry management."
+        }
+      ]
+    },
+    "pricing": {
+      "title": "Explore pricing options for whitepapers",
+      "text": "Upgrade your whitepaper experience with a free Premium package.",
+      "price": 499,
+      "unit": "for 3 months",
+      "note": ""
+    },
+    "difference": {
+      "title": "Not just a document upload. A publishing and networking ecosystem built for authority.",
+      "intro": "A MAGAS whitepaper publication gives your content more than a downloadable location. It places your research, ideas and expertise within an established business ecosystem supported by networking, communication and promotional tools.",
+      "items": [
+        {
+          "title": "Professional full-page presentation",
+          "text": "Your publication is introduced through a structured write-up, featured image and downloadable file rather than as an isolated document."
+        },
+        {
+          "title": "Built for expert-led content",
+          "text": "Suitable for professionals, innovators, researchers and PR agencies publishing knowledge-driven content."
+        },
+        {
+          "title": "Targeted business visibility",
+          "text": "Present your whitepaper within an ecosystem used by businesses, professionals, entrepreneurs and decision-makers across India and GCC."
+        },
+        {
+          "title": "Premium communication tools",
+          "text": "Use chats, broadcasts and network access to engage with interested readers and manage potential leads."
+        },
+        {
+          "title": "Networking and service opportunities",
+          "text": "Use your publication as a starting point for professional conversations, collaborations and service-related opportunities."
+        },
+        {
+          "title": "India and GCC reach",
+          "text": "Make your publication accessible across India, UAE, Saudi Arabia, Bahrain, Qatar, Kuwait and Oman."
+        }
+      ],
+      "closing": "When you publish a whitepaper on MAGAS, you are positioning your expertise within an active professional and business network."
+    },
+    "audience": {
+      "title": "Built for experts and organisations with valuable knowledge to share",
+      "intro": "MAGAS Whitepapers is suitable for individuals and organisations that want to publish research-led, educational, analytical or thought-leadership content and connect it with a targeted professional audience.",
+      "list_title": "Who it's for",
+      "list": [
+        "Professionals publishing expert insights and industry perspectives",
+        "Innovators presenting new ideas, technologies or business models",
+        "Researchers publishing studies, findings and analytical reports",
+        "PR agencies publishing thought-leadership content for clients",
+        "Consultants sharing frameworks, observations and market analysis",
+        "Companies publishing industry reports and professional resources",
+        "Educational institutions presenting research or sector studies",
+        "Associations and organisations sharing sector-related findings"
+      ],
+      "extra_title": "Suitable publication types",
+      "extra_list": [
+        "Industry whitepapers",
+        "Research reports",
+        "Market studies",
+        "Technical papers",
+        "Innovation reports",
+        "Thought-leadership publications",
+        "Policy and advisory papers",
+        "Business trend analysis",
+        "Professional guides and frameworks",
+        "Survey findings",
+        "Sector-specific reports"
+      ],
+      "industries": "Information technology, finance, healthcare, legal services, construction, engineering, education, logistics, manufacturing, real estate, hospitality, consulting, media, advertising, sustainability, research, innovation, and more."
+    },
+    "faq": [
+      [
+        "What is a MAGAS whitepaper publication?",
+        "It is a dedicated full-page publication that introduces your whitepaper through a structured write-up, one featured image and a downloadable file."
+      ]
+    ],
+    "final": {
+      "title": "Turn your research and insights into a publication that builds authority",
+      "text": "Present your whitepaper through a dedicated full-page write-up with a featured image and downloadable document, and use Premium dashboard tools to connect with interested audiences. Publish for $499 with a validity of three months.",
+      "cta": "Publish my whitepaper now"
+    }
+  },
+  "blog": {
+    "title": "Publish your story. Build your visibility. Reach audiences across India and GCC.",
+    "meta": "MAGAS Blogs is a free platform for companies, professionals, establishments and artists to publish full-page blogs, with free edits and no publishing fee.",
+    "eyebrow": "Free blog publishing: India & GCC",
+    "product": "Blogs",
+    "icon": "pen",
+    "lead": "MAGAS Blogs gives companies, establishments, professionals, artists and independent creators a free platform to publish informative, professional and engaging content. Create a full-page blog with a featured photo and supporting file, and update your content anytime, without paying a publishing fee.",
+    "cta": {
+      "label": "Publish your blog",
+      "url": "blog"
+    },
+    "note": "Built for companies, professionals, establishments and artists across India and GCC. Est. 2010. Free blogs.",
+    "challenge": {
+      "eyebrow": "The real challenge today",
+      "title": "Good work deserves more than a temporary social media post.",
+      "paragraphs": [
+        "Your company may have valuable knowledge to share, your establishment may have important updates, or you may have a professional story worth telling. But without the right publishing platform, that content can easily remain unnoticed.",
+        "Social media posts disappear quickly, while building and maintaining a separate blog section on your own website can take time, money and technical support.",
+        "What you need is a platform where your content can remain accessible, searchable and ready to be shared with audiences across India and GCC."
+      ],
+      "points": [
+        [
+          "Lost among short posts",
+          "Without a dedicated blog page, your knowledge, achievements and updates can get lost among short-lived social media content."
+        ],
+        [
+          "More space, more credibility",
+          "A full-page blog gives your content more space, context and credibility than a short promotional post."
+        ],
+        [
+          "Every article is a new door",
+          "Every article you publish creates another opportunity for potential clients, partners, customers and followers to discover what you do."
+        ]
+      ]
+    },
+    "features": {
+      "title": "Unlimited blogs. Full-page visibility. Zero publishing cost.",
+      "intro": "MAGAS Blogs gives you a dedicated space to share knowledge, company updates, professional insights, creative work and industry information with audiences across India and GCC. Publish one article or build an ongoing content presence, without paying for every post.",
+      "items": [
+        {
+          "title": "Full-page blog listing",
+          "text": "Each blog is published as a dedicated full-page listing, giving your content the space it needs to be presented clearly and professionally."
+        },
+        {
+          "title": "Featured picture upload",
+          "text": "Add a relevant featured photo to make your blog more attractive and easier to recognise when shared."
+        },
+        {
+          "title": "Free unlimited blogs for Premium",
+          "text": "Publish as many blogs as you need at no cost, with no worry about posting limits."
+        },
+        {
+          "title": "Free edits and updates",
+          "text": "Edit your published blogs whenever required. Update the text, image, file or other information without paying an additional editing fee."
+        },
+        {
+          "title": "Self-promotion and feature",
+          "text": "Use your blogs to promote your expertise, organisation, work or ideas. Selected content may also be considered for additional visibility on the MAGAS home page."
+        }
+      ]
+    },
+    "difference": {
+      "title": "Not just a blog page. A business ecosystem built for visibility.",
+      "intro": "MAGAS has been connecting businesses, professionals and opportunities across India and GCC since 2010. Publishing on MAGAS places your content within a wider business ecosystem where companies, decision-makers, professionals, entrepreneurs and service providers come to discover information and opportunities.",
+      "items": [
+        {
+          "title": "Free to publish",
+          "text": "MAGAS Blogs allows you to publish blogs without a per-post publishing charge."
+        },
+        {
+          "title": "Built for different types of publishers",
+          "text": "Suitable for companies, establishments, professionals, artists, consultants, creators and organisations from different sectors."
+        },
+        {
+          "title": "India and GCC visibility",
+          "text": "Your content can be accessed by audiences across India, UAE, Saudi Arabia, Bahrain, Qatar, Kuwait and Oman."
+        },
+        {
+          "title": "Content that lasts longer",
+          "text": "Unlike a temporary social media update, a dedicated blog page gives your content a permanent and shareable destination."
+        },
+        {
+          "title": "More than a publishing platform",
+          "text": "Classifieds, opportunity listings, managed services, advertising solutions, whitepapers and professional networking, all in one ecosystem."
+        }
+      ],
+      "closing": "When you publish on MAGAS, you are building a lasting digital presence inside an established business ecosystem."
+    },
+    "audience": {
+      "title": "Built for organisations, professionals and creators with something valuable to share",
+      "intro": "MAGAS Blogs is suitable for anyone who wants to publish useful information, professional knowledge, business updates, creative work or industry perspectives on a dedicated platform.",
+      "list_title": "Who it's for",
+      "list": [
+        "Companies sharing industry insights, announcements and business updates",
+        "Establishments publishing news, achievements and activities",
+        "Professionals building authority within their area of expertise",
+        "Consultants sharing advice, analysis and professional perspectives",
+        "Artists presenting creative journeys, exhibitions and completed work",
+        "Entrepreneurs sharing business experiences and market insights",
+        "Trainers and educators publishing informative articles",
+        "Manufacturers and traders sharing product knowledge and market updates"
+      ],
+      "extra_title": "Content you can publish",
+      "extra_list": [
+        "Industry insights and expert opinions",
+        "Company news and announcements",
+        "Professional advice and educational articles",
+        "Business success stories and case studies",
+        "Product or service-related information",
+        "Event updates and activity reports",
+        "Market observations and trend analysis",
+        "Research summaries and whitepaper introductions"
+      ],
+      "industries": "Information technology, finance, healthcare, legal services, construction, engineering, education, logistics, manufacturing, real estate, hospitality, consulting, recruitment, media, advertising, trading, retail, arts, culture, and more."
+    },
+    "faq": [
+      [
+        "What is MAGAS Blogs?",
+        "MAGAS Blogs is a free publishing space where companies, establishments, professionals, artists and other contributors can publish full-page articles for audiences across India and GCC."
+      ]
+    ],
+    "final": {
+      "title": "Your knowledge, work and story deserve to be seen",
+      "text": "Publish company updates, share professional insights, present your creative journey. There is no charge to get started, no limit on the number of blogs you can publish, and no additional fee when you need to update your content.",
+      "cta": "Start blogging now"
+    }
+  }
+}
