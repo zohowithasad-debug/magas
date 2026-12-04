@@ -166,5 +166,7 @@
             <button type="button" class="btn btn-primary btn-sm" @click="localStorage.setItem('magas-consent', 'allowed'); consent = 'allowed'">Allow</button>
         </div>
     </div>
+
+    <x-ui.inquiry-modal />
 </body>
 </html>

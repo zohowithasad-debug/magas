@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Ad, Lead, Opportunity, ServicePackage};
+use App\Models\Ad;
+use App\Models\Lead;
+use App\Models\Opportunity;
+use App\Models\ServicePackage;
+use App\Notifications\NewEnquiry;
 use Illuminate\Http\Request;
 
 class LeadController extends Controller
@@ -17,6 +21,11 @@ class LeadController extends Controller
             'source' => 'nullable|in:contact,api,partner',
         ]);
         Lead::create(array_merge($data, ['source' => $data['source'] ?? 'contact']));
+
+        // The inquiry form that opens on top of a page sends in the background and just needs to know it worked.
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Thanks, we will get back to you shortly.']);
+        }
 
         return back()->with('status', 'Thanks, we will get back to you shortly.');
     }
@@ -47,7 +56,7 @@ class LeadController extends Controller
         // Tell the listing owner. Reports go to the admin only, and a mail failure must never lose the enquiry.
         if (($data['source'] ?? 'enquiry') === 'enquiry' && $target instanceof Ad && $target->user) {
             try {
-                $target->user->notify(new \App\Notifications\NewEnquiry($lead));
+                $target->user->notify(new NewEnquiry($lead));
             } catch (\Throwable $e) {
                 report($e);
             }

@@ -4,6 +4,9 @@
 return [
     'brand_color' => '#465acd',
 
+    // The product MAGAS promotes in the "Pick a product to advertise" section on the home page. Must match a tile name there.
+    'featured_product' => 'SMEs',
+
     // Main menu, same grouping as the live site.
     'menu' => [
         ['label' => 'SMEs', 'href' => 'sme'],

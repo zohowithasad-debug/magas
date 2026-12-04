@@ -532,7 +532,7 @@ class MagasFlowsTest extends TestCase
         preg_match('#<section id="network".*?</section>#s', $html, $m);
 
         // The controller hands over six of each; together that is twelve logo tiles.
-        $this->assertSame(12, substr_count($m[0], '<li class="flex h-14'));
+        $this->assertSame(12, substr_count($m[0], '<li class="flex h-[6.25rem] w-[7.5rem]'));
     }
 
     public function test_the_elite_membership_button_leads_to_the_apply_section_on_the_network_page(): void
@@ -614,6 +614,7 @@ class MagasFlowsTest extends TestCase
 
         $this->assertSame(8, substr_count($tiles, '<li class="group relative">'));
         $visible = preg_replace('#<div id="tile-tip-\d".*?</div>\s*</li>#s', '</li>', $tiles);      // the tiles as seen without hovering
+        $visible = preg_replace('#<a [^>]*data-featured-product.*?</a>#s', '', $visible);              // and without the featured product advert under them
         $this->assertMatchesRegularExpression('#SMEs.*PRO(?:\'|&\#039;)s.*Opportunities.*Classifieds.*Whitepapers.*Blogs.*Service packages.*Elite Network#s', $tiles);
         $this->assertSame(3, preg_match_all('#badge-verified[^>]*>Free<#', $visible));   // PRO's, Classifieds, Blogs, as on the live site
         $this->assertStringNotContainsString('$', $visible, 'Prices show only in the hover cards, not on the tiles themselves');

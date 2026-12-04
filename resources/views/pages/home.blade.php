@@ -5,10 +5,12 @@
     $slides = $content['slides'];
     $services = [
         "API's and tools" => [['MAGAS SaaS', 'cpu', 'solutions', 'New'], ['VAT analysis', 'percent', 'solutions', null], ['GST analysis', 'percent', 'solutions', null], ['Mortgage calculator', 'calculator', 'solutions', null]],
-        'Advertising solutions' => [['Slider with hyperlink', 'layout', 'advertising-products', null], ['Splash page', 'layout', 'advertising-products', null], ['SEO and SMM', 'megaphone', 'advertising-products', null]],
-        'Services à la carte' => collect(array_keys($content['a_la_carte']))->map(fn ($n) => [$n, 'briefcase', 'services-ala-cart', null])->all(),
+        'Advertising solutions' => [['Slider with hyperlink', 'layout', 'advertising-products#solutions', null], ['Splash page', 'layout', 'advertising-products#solutions', null], ['SEO and SMM', 'megaphone', 'advertising-products#solutions', null]],
+        'Services à la carte' => [],   // shown as four category cards by the service picker below
         'Service packages' => $packages->map(fn ($p) => [$p->name, 'box', 'services-packages/'.$p->slug, null])->all(),
     ];
+    // Where "View more" leads for each tab, as on the live site.
+    $viewMore = ["API's and tools" => url('solutions'), 'Advertising solutions' => url('advertising-products'), 'Services à la carte' => url('services-ala-cart'), 'Service packages' => url('services-packages')];
     $sectionGap = 'mt-6 scroll-mt-24 cv-auto';
     $tinted = 'rounded-panel bg-ink-50 p-6 sm:p-8';
     $outlined = 'rounded-panel border border-ink-200 bg-white p-6 sm:p-8';
@@ -111,9 +113,9 @@
     {{-- 3. Pick a product to advertise: one row of compact tiles --}}
     @php
         $tiles = [
-            ['SMEs', 'store', 'sme', null], ["PRO's", 'user', 'pro-standard', 'Free'], ['Opportunities', 'target', 'opportunities', null],
+            ['SMEs', 'store', 'sme', null], ["PRO's", 'user', 'pro-premium', 'Free'], ['Opportunities', 'target', 'opportunities', null],
             ['Classifieds', 'clipboard', 'classifieds-general', 'Free'], ['Whitepapers', 'file', 'whitepaper-and-pr', null], ['Blogs', 'pen', 'blog', 'Free'],
-            ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network', null],
+            ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network#apply', null],
         ];
         // What each tile says when hovered, as on the live site: [product for the price, description, extra line]
         $tips = [
@@ -157,6 +159,29 @@
                 </li>
             @endforeach
         </ul>
+
+        {{-- Featured product: MAGAS promotes one of its own products here. Change which one in config/magas.php ('featured_product'). --}}
+        @php
+            $featuredTile = collect($tiles)->firstWhere(0, config('magas.featured_product', 'SMEs'));
+            $featuredTip = $featuredTile ? $tips[$featuredTile[0]] : null;
+            $featuredProduct = $featuredTip && $featuredTip[0] ? collect($content['products'])->firstWhere('name', $featuredTip[0]) : null;
+        @endphp
+        @if ($featuredTile)
+            <a href="{{ url($featuredTile[2]) }}" data-featured-product class="group mt-5 flex flex-col gap-4 rounded-panel bg-gradient-to-r from-ink-900 to-brand-700 p-5 text-white no-underline shadow-stamp-brand transition-transform duration-200 ease-out-strong hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <span class="flex items-center gap-4">
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-panel bg-white/15 text-white"><x-ui.icon :name="$featuredTile[1]" class="size-6" /></span>
+                    <span class="block">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-brand-100">Featured product</span>
+                        <span class="mt-0.5 block font-display text-display-sm text-white">{{ $featuredTip[0] ?? $featuredTile[0] }}</span>
+                        <span class="mt-0.5 block max-w-prose text-sm leading-6 text-ink-100">{{ $featuredTip[1] }}</span>
+                    </span>
+                </span>
+                <span class="flex shrink-0 flex-wrap items-center gap-3">
+                    @if ($featuredProduct)<span class="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">{{ $featuredProduct['price'] }}@if ($featuredProduct['note']) <span class="ms-1 font-normal text-ink-200">{{ $featuredProduct['note'] }}</span>@endif</span>@endif
+                    <span class="btn btn-primary">Advertise now <x-ui.icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" /></span>
+                </span>
+            </a>
+        @endif
     </section>
 
     {{-- 4. Procure premium services --}}
@@ -168,18 +193,25 @@
             @endforeach
         </div>
         @foreach ($services as $name => $items)
-            <ul x-show="tab === @js($name)" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="tabpanel" class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-5">
-                @forelse ($items as [$label, $icon, $path, $badge])
-                    <li><a href="{{ url($path) }}" class="group flex w-28 flex-col items-center gap-2 text-center">
-                        <span class="relative flex size-[72px] items-center justify-center rounded-[18px] bg-ink-900 text-white transition-[transform,box-shadow,background-color] duration-200 ease-out-strong group-hover:-translate-y-1 group-hover:bg-brand-500 group-hover:shadow-[0_14px_24px_-12px_rgb(70_90_205/0.7)] group-active:scale-95"><x-ui.icon :name="$icon" class="size-8" />@if ($badge)<span class="absolute end-1 top-1 rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">{{ $badge }}</span>@endif</span>
-                        <span class="text-sm font-medium text-ink-800 transition-colors group-hover:text-brand-700">{{ $label }}</span>
-                    </a></li>
-                @empty
-                    <li class="text-sm text-ink-500">Nothing here yet.</li>
-                @endforelse
-            </ul>
+            @if ($name === 'Services à la carte')
+                <div x-show="tab === @js($name)" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="tabpanel">
+                    <x-ui.service-picker mode="cards" :groups="$content['a_la_carte']" />
+                </div>
+            @else
+                <ul x-show="tab === @js($name)" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="tabpanel" class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-5">
+                    @forelse ($items as [$label, $icon, $path, $badge])
+                        <li><a href="{{ url($path) }}" class="group flex w-28 flex-col items-center gap-2 text-center">
+                            <span class="relative flex size-[72px] items-center justify-center rounded-[18px] bg-ink-900 text-white transition-[transform,box-shadow,background-color] duration-200 ease-out-strong group-hover:-translate-y-1 group-hover:bg-brand-500 group-hover:shadow-[0_14px_24px_-12px_rgb(70_90_205/0.7)] group-active:scale-95"><x-ui.icon :name="$icon" class="size-8" />@if ($badge)<span class="absolute end-1 top-1 rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">{{ $badge }}</span>@endif</span>
+                            <span class="text-sm font-medium text-ink-800 transition-colors group-hover:text-brand-700">{{ $label }}</span>
+                        </a></li>
+                    @empty
+                        <li class="text-sm text-ink-500">Nothing here yet.</li>
+                    @endforelse
+                </ul>
+            @endif
         @endforeach
-        <p class="mt-6 text-center"><x-ui.button variant="secondary" size="sm" :href="url('services-ala-cart')">View more</x-ui.button></p>
+        {{-- A plain link, not the button component: Blade does not compile @js inside a component's attributes. --}}
+        <p class="mt-6 text-center"><a href="{{ url('solutions') }}" x-bind:href="@js($viewMore)[tab]" class="btn btn-secondary btn-sm">View more</a></p>
     </section>
 
     {{-- 5. Latest in SMEs (dark band, carousel with arrows beside the cards) --}}
@@ -405,15 +437,20 @@
         <h2 class="text-display-md">MAGAS Elite Network</h2>
         @php($logos = $clients->concat($partners)->take(12))
         @if ($logos->isNotEmpty())
-            {{-- Logos only. The name is in each image's alt text for screen readers and search engines. --}}
-            <ul class="mx-auto mt-6 grid max-w-5xl grid-cols-2 items-center gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6" aria-label="Elite Network members">
-                @foreach ($logos as $m)
-                    <li class="flex h-14 items-center justify-center">
-                        @if ($m->logoUrl())<img src="{{ $m->logoUrl() }}" alt="{{ $m->name }}" loading="lazy" decoding="async" class="max-h-14 w-full object-contain">
-                        @else<x-ui.monogram :name="$m->name" class="h-14 w-full text-xl !rounded-control" />@endif
-                    </li>
-                @endforeach
-            </ul>
+            {{-- Logos only, in a scrolling row like the live site: every logo sits centred in the same box, slightly toned down until hovered. --}}
+            <div class="relative mx-auto mt-6 max-w-5xl px-6"
+                 x-data="{ atStart: true, atEnd: false, sync() { const r = this.$refs.row; this.atStart = r.scrollLeft <= 4; this.atEnd = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4 }, init() { this.$nextTick(() => this.sync()) } }" @resize.window.debounce.150ms="sync()">
+                <button type="button" class="nav-arrow absolute start-0 top-1/2 z-10 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-paper-raised text-ink-900 shadow-stamp transition-transform duration-150 ease-out-strong active:scale-95 sm:flex" x-show="! (atStart && atEnd)" @click="$refs.row.scrollBy({left: -260, behavior: 'smooth'})" :disabled="atStart" aria-label="Scroll left"><x-ui.icon name="chevron-left" class="size-5" /></button>
+                <button type="button" class="nav-arrow absolute end-0 top-1/2 z-10 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-paper-raised text-ink-900 shadow-stamp transition-transform duration-150 ease-out-strong active:scale-95 sm:flex" x-show="! (atStart && atEnd)" @click="$refs.row.scrollBy({left: 260, behavior: 'smooth'})" :disabled="atEnd" aria-label="Scroll right"><x-ui.icon name="chevron-right" class="size-5" /></button>
+                <ul x-ref="row" @scroll.passive="sync()" class="scroller flex snap-x items-center gap-5 relative overflow-x-auto [scrollbar-width:none]" :class="{ 'justify-center': atStart && atEnd }" aria-label="Elite Network members" tabindex="0">
+                    @foreach ($logos as $m)
+                        <li class="flex h-[6.25rem] w-[7.5rem] shrink-0 snap-start items-center justify-center">
+                            @if ($m->logoUrl())<img src="{{ $m->logoUrl() }}" alt="{{ $m->name }}" loading="lazy" decoding="async" class="netimg max-h-full max-w-full object-contain grayscale-[0.9] transition duration-200 ease-out-strong hover:grayscale-0">
+                            @else<x-ui.monogram :name="$m->name" class="size-20 text-xl !rounded-full" />@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
         <div class="mt-6 flex justify-center">
             <x-ui.button :href="url('magas-network#apply')">Join the Elite Membership</x-ui.button>

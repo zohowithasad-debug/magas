@@ -1,0 +1,201 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Lead;
+use App\Models\NetworkMember;
+use App\Models\ServicePackage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class HomeServicesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function section(string $html, string $id): string
+    {
+        preg_match('#<section id="'.$id.'".*?</section>#s', $html, $m);
+
+        return $m[0] ?? '';
+    }
+
+    // ---- no ad spaces anywhere ----
+
+    public function test_there_are_no_ad_space_blocks_on_any_page(): void
+    {
+        foreach (['/', '/home-classic', '/about-us', '/sme', '/pro-premium', '/advertising-products', '/services-ala-cart'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertStringNotContainsString('Ad space', $html, $url);
+            $this->assertStringNotContainsString('aria-label="Banner ads"', $html, $url);
+        }
+    }
+
+    // ---- links behind the icons, matching the live site ----
+
+    public function test_each_product_icon_leads_to_its_landing_page(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<section id="advertising".*?</section>#s', $html, $m);
+        preg_match_all('#<li class="group relative">\s*<a href="([^"]+)"#', $m[0], $links);
+
+        $this->assertSame(
+            [url('sme'), url('pro-premium'), url('opportunities'), url('classifieds-general'), url('whitepaper-and-pr'), url('blog'), url('services-packages'), url('magas-network#apply')],
+            $links[1],
+        );
+    }
+
+    public function test_premium_services_links_match_the_live_site(): void
+    {
+        ServicePackage::create(['name' => 'Accounting Package', 'slug' => 'accounting-package', 'tier' => 'package', 'price' => 499]);
+        $section = $this->section($this->get('/')->assertOk()->getContent(), 'professionalServices');
+
+        $this->assertStringContainsString('href="'.url('solutions').'"', $section);                                // API's and tools
+        $this->assertStringContainsString('href="'.url('advertising-products#solutions').'"', $section);          // Advertising solutions
+        foreach ([1 => 'Advisory', 2 => 'Corporate services', 3 => 'Capital', 4 => 'Technology'] as $type => $group) {
+            $this->assertStringContainsString('href="'.url('services-ala-cart?type='.$type).'"', $section, "$group card");
+        }
+        $this->assertStringContainsString('href="'.url('services-packages/accounting-package').'"', $section);   // each package has its own page
+    }
+
+    public function test_view_more_leads_to_the_page_of_the_tab_you_are_on(): void
+    {
+        $section = $this->section($this->get('/')->assertOk()->getContent(), 'professionalServices');
+
+        preg_match('#<a href="[^"]*" x-bind:href="([^"]+)" class="btn btn-secondary btn-sm">View more</a>#', $section, $viewMore);
+        foreach (['solutions', 'advertising-products', 'services-ala-cart', 'services-packages'] as $path) {
+            $this->assertStringContainsString($path, $viewMore[1], "View more for $path");
+        }
+        $this->assertStringContainsString('[tab]', $viewMore[1]);                                                   // picked by the tab you are on
+        $this->assertSame(1, substr_count($section, '>View more<'));
+    }
+
+    // ---- Service a la carte ----
+
+    public function test_home_a_la_carte_tab_shows_the_four_categories_with_their_services(): void
+    {
+        $section = $this->section($this->get('/')->assertOk()->getContent(), 'professionalServices');
+
+        foreach (config('content.a_la_carte') as $group => $items) {
+            $this->assertStringContainsString($group, $section);
+            foreach ($items as $item) {
+                $this->assertStringContainsString('>'.$item.'</button>', $section, "$item is selectable");
+            }
+        }
+    }
+
+    public function test_a_la_carte_page_opens_the_category_from_the_type_in_the_address(): void
+    {
+        foreach ([1 => 'Advisory', 2 => 'Corporate services', 3 => 'Capital', 4 => 'Technology'] as $type => $group) {
+            $this->get('/services-ala-cart?type='.$type)->assertOk()->assertSee("tab: '".$group."'", false);
+        }
+        $this->get('/services-ala-cart')->assertOk()->assertSee("tab: 'Advisory'", false);
+        $this->get('/services-ala-cart?type=99')->assertOk()->assertSee("tab: 'Technology'", false);          // out of range: the nearest category
+        $this->get('/services-ala-cart?type=abc')->assertOk()->assertSee("tab: 'Advisory'", false);
+    }
+
+    public function test_picking_a_service_shows_inquire_now_and_it_opens_the_form_instead_of_redirecting(): void
+    {
+        $html = $this->get('/services-ala-cart')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Inquire now', $html);
+        $this->assertStringContainsString("\$dispatch('open-inquiry', { service: selected.name })", $html);   // opens the form on this page
+        preg_match('#<main.*?</main>#s', $html, $main);
+        $this->assertStringNotContainsString('contact-us?service=', $main[0]);                                  // nothing on the page sends the visitor away
+        $this->assertStringContainsString('x-show="selected"', $html);                                         // hidden until a service is picked
+    }
+
+    public function test_services_with_a_page_of_their_own_offer_learn_more(): void
+    {
+        $html = $this->get('/services-ala-cart')->assertOk()->getContent();
+
+        $this->assertStringContainsString("url: '".str_replace('/', '\\/', url('accounting'))."'", $html);
+        $this->assertStringContainsString('url: null', $html);                                                // e.g. Due diligence has none, so it only offers the inquiry
+        $this->assertStringContainsString('Learn more', $html);
+    }
+
+    // ---- the Business inquiry form on the same page ----
+
+    public function test_the_inquiry_form_is_on_every_public_page_ready_to_open(): void
+    {
+        foreach (['/', '/services-ala-cart', '/about-us'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertStringContainsString('data-inquiry-modal', $html, $url);
+            $this->assertStringContainsString('role="dialog" aria-modal="true"', $html, $url);
+            $this->assertStringContainsString('Business inquiry', $html, $url);
+            $this->assertStringContainsString('@open-inquiry.window', $html, $url);
+        }
+    }
+
+    public function test_the_inquiry_form_sends_in_the_background_and_gets_json_back(): void
+    {
+        $this->postJson('/contact-us', ['name' => 'Sam', 'email' => 'sam@example.com', 'message' => 'I would like to inquire about: Accounting.'])
+            ->assertOk()->assertExactJson(['message' => 'Thanks, we will get back to you shortly.']);
+
+        $this->assertDatabaseHas('leads', ['email' => 'sam@example.com', 'source' => 'contact']);
+        $this->assertSame(1, Lead::count());
+    }
+
+    public function test_a_bad_inquiry_comes_back_as_errors_for_the_form_to_show(): void
+    {
+        $this->postJson('/contact-us', ['name' => '', 'email' => 'nope', 'message' => ''])
+            ->assertStatus(422)->assertJsonValidationErrors(['name', 'email', 'message']);
+
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_the_ordinary_contact_form_still_redirects_back_with_a_message(): void
+    {
+        $this->from('/contact-us')->post('/contact-us', ['name' => 'Sam', 'email' => 'sam@example.com', 'message' => 'Hello'])
+            ->assertRedirect('/contact-us')->assertSessionHas('status');
+    }
+
+    // ---- the featured product advert ----
+
+    public function test_a_featured_product_advert_sits_under_the_product_tiles(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $section = $this->section($html, 'advertising');
+
+        $this->assertStringContainsString('data-featured-product', $section);
+        $this->assertStringContainsString('Featured product', $section);
+        $this->assertStringContainsString('href="'.url('sme').'" data-featured-product', $section);
+        $this->assertStringContainsString('$199', $section);                                                   // the price comes from the product data
+        $this->assertStringContainsString('Advertise now', $section);
+    }
+
+    public function test_which_product_is_featured_is_a_setting(): void
+    {
+        config(['magas.featured_product' => 'Blogs']);
+        $section = $this->section($this->get('/')->assertOk()->getContent(), 'advertising');
+        $this->assertMatchesRegularExpression('#href="'.preg_quote(url('blog'), '#').'" data-featured-product#', $section);
+        $this->assertStringContainsString('>Free<', $section);
+
+        config(['magas.featured_product' => 'Nothing like this']);
+        $this->assertStringNotContainsString('data-featured-product', $this->get('/')->assertOk()->getContent());
+    }
+
+    // ---- Elite Network logos, as on the live site ----
+
+    public function test_elite_logos_sit_centred_in_equal_boxes_like_the_live_site(): void
+    {
+        foreach (['cranmore', 'splendour', 'relactant'] as $i => $file) {
+            NetworkMember::create(['name' => "Member $i", 'type' => 'client', 'sort' => $i, 'logo' => "images/demo/network/$file.svg"]);
+        }
+        $network = $this->section($this->get('/')->assertOk()->getContent(), 'network');
+
+        $this->assertSame(3, substr_count($network, '<li class="flex h-[6.25rem] w-[7.5rem] shrink-0'));         // 120 by 100 at the live site's scale
+        $this->assertSame(3, substr_count($network, 'object-contain grayscale-[0.9]'));                       // fitted, never stretched, and softened until hovered
+        $this->assertStringContainsString('hover:grayscale-0', $network);
+        $this->assertStringContainsString('items-center justify-center', $network);                          // centred in the box
+        $this->assertStringContainsString('aria-label="Scroll left"', $network);
+        $this->assertStringContainsString('aria-label="Scroll right"', $network);
+    }
+
+    public function test_the_demo_logos_fit_the_same_120_by_100_shape(): void
+    {
+        foreach (glob(public_path('images/demo/network/*.svg')) as $file) {
+            $this->assertStringContainsString('viewBox="0 0 120 100"', file_get_contents($file), basename($file));
+            $this->assertStringContainsString('text-anchor="middle"', file_get_contents($file), basename($file).' keeps its name centred');
+        }
+    }
+}
