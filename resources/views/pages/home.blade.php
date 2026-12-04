@@ -136,7 +136,7 @@
                 @php
                     $tip = $tips[$label];
                     $product = $tip[0] ? collect($content['products'])->firstWhere('name', $tip[0]) : null;
-                    $tipPlace = $loop->first ? 'start-0' : ($loop->last ? 'end-0' : 'start-1/2 -translate-x-1/2');
+                    $tipPlace = $loop->first ? 'start-0 origin-top-left' : ($loop->last ? 'end-0 origin-top-right' : 'start-1/2 -translate-x-1/2 origin-top');
                 @endphp
                 <li class="group relative">
                     <a href="{{ url($path) }}" aria-describedby="tile-tip-{{ $loop->index }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center lg:p-3">
@@ -145,7 +145,7 @@
                         @if ($badge)<x-ui.badge tone="verified" class="-mt-1.5">{{ $badge }}</x-ui.badge>@endif
                     </a>
                     {{-- Hover card: appears on hover or keyboard focus, like the live site --}}
-                    <div id="tile-tip-{{ $loop->index }}" role="tooltip" class="tile-tip pointer-events-none invisible absolute top-full z-30 mt-2 w-60 translate-y-1 rounded-panel border border-ink-200 bg-white p-4 text-start opacity-0 shadow-stamp transition duration-150 ease-out-strong group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 {{ $tipPlace }}">
+                    <div id="tile-tip-{{ $loop->index }}" role="tooltip" class="tile-tip pointer-events-none invisible absolute top-0 z-30 min-h-full w-60 scale-95 rounded-panel border border-ink-200 bg-white p-4 text-start opacity-0 shadow-stamp transition duration-150 ease-out-strong group-focus-within:visible group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:visible group-hover:scale-100 group-hover:opacity-100 {{ $tipPlace }}">
                         <p class="font-display text-display-sm text-ink-900">{{ $tip[0] ?? $label }}</p>
                         <p class="mt-1 text-sm leading-6 text-ink-700">{{ $tip[1] }}</p>
                         @if (! empty($tip[2]))<p class="mt-1 text-xs font-semibold text-pending">{{ $tip[2] }}</p>@endif

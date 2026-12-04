@@ -108,9 +108,30 @@ class HomeServicesTest extends TestCase
     {
         $html = $this->get('/services-ala-cart')->assertOk()->getContent();
 
-        $this->assertStringContainsString("url: '".str_replace('/', '\\/', url('accounting'))."'", $html);
-        $this->assertStringContainsString('url: null', $html);                                                // e.g. Due diligence has none, so it only offers the inquiry
+        $this->assertStringContainsString('href="'.url('accounting').'"', $html);                             // the Accounting group links to its page
+        $this->assertStringContainsString('url: null', $html);                                                // e.g. Forensic Audit has none, so it only offers the inquiry
         $this->assertStringContainsString('Learn more', $html);
+    }
+
+    public function test_a_la_carte_page_shows_sub_categories_and_what_each_service_includes(): void
+    {
+        $html = $this->get('/services-ala-cart')->assertOk()->getContent();
+
+        foreach (config('content.service_catalogue') as $category => $groups) {
+            $this->assertStringContainsString('>'.$category.'</button>', $html);
+            foreach ($groups as $heading => $items) {
+                if ($heading !== '') {
+                    $this->assertStringContainsString($heading, $html, "$heading sub-category is listed");
+                }
+                foreach ($items as $item) {
+                    $this->assertStringContainsString(e($item), $html, "$item is listed");
+                }
+            }
+        }
+        // Services that have a breakdown on the live site show it when picked.
+        $this->assertStringContainsString('Business Structuring', $html);
+        $this->assertStringContainsString('Brand Positioning', $html);
+        $this->assertStringContainsString('id="service-detail"', $html);
     }
 
     // ---- the Business inquiry form on the same page ----

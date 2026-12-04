@@ -325,37 +325,29 @@
     ],
     "a_la_carte": {
         "Advisory": [
-            "Business advisory",
-            "Brand consultancy",
-            "Feasibility studies",
-            "Strategic alliance",
-            "Business plan writing",
-            "Tax consultancy",
-            "Management consultancy"
+            "Business Advisory",
+            "Business Plan Writing",
+            "Brand Consultancy",
+            "Tax Consultancy",
+            "Feasibility Studies",
+            "Management Consultancy",
+            "Strategic Alliance"
         ],
         "Corporate services": [
             "Accounting",
             "Auditing",
-            "Corporate finance",
+            "Corporate Finance",
             "Legal",
-            "Human resources",
+            "Human Resources",
             "Marketing"
         ],
         "Capital": [
-            "Business valuation",
-            "Deals execution",
-            "Deal sourcing",
-            "Deal structuring",
-            "Due diligence",
-            "Mergers and acquisitions",
-            "Sustainability testing",
-            "Sensitivity testing and analysis",
-            "Fund management",
-            "Fund raising"
+            "Investment",
+            "Fund"
         ],
         "Technology": [
             "Solutions",
-            "IT services"
+            "IT Services"
         ]
     },
     "apis_featured": [
@@ -2527,6 +2519,119 @@
             "w": 1266,
             "h": 371,
             "alt": "MAGAS homepage advertising: put your business in the homepage spotlight. Homepage slider ad, $299 a month. Reserve your slot."
+        }
+    },
+    "service_catalogue": {
+        "Advisory": {
+            "": [
+                "Business Advisory",
+                "Business Plan Writing",
+                "Brand Consultancy",
+                "Tax Consultancy",
+                "Feasibility Studies",
+                "Management Consultancy",
+                "Strategic Alliance"
+            ]
+        },
+        "Corporate services": {
+            "Accounting": [
+                "Accounting and Bookkeeping Services (UAE and India)",
+                "KPI Monitoring",
+                "Cashflow Management",
+                "Payroll Accounting",
+                "VAT Services",
+                "Financial Accounting for VAT"
+            ],
+            "Auditing": [
+                "Forensic Audit",
+                "Internal Audit",
+                "ISO Audit",
+                "Special Audit",
+                "Statutory Audit",
+                "Tax Audit"
+            ],
+            "Corporate Finance": [
+                "Asset Management",
+                "Corporate Governance",
+                "Cost Control & Restructuring",
+                "Performance Management",
+                "Project Management"
+            ],
+            "Legal": [
+                "Commercial Contracts",
+                "Corporate Structuring",
+                "Dispute Mediation",
+                "Will Writing Services"
+            ],
+            "Human Resources": [
+                "Contract Workers",
+                "Executive Search",
+                "Manpower Supply"
+            ],
+            "Marketing": [
+                "Branding & Product Placements",
+                "Content Marketing",
+                "Digital Marketing",
+                "Outdoor Advertising",
+                "Market Research"
+            ]
+        },
+        "Capital": {
+            "Investment": [
+                "Business Valuation",
+                "Deals Execution",
+                "Deal Sourcing",
+                "Deal Structuring",
+                "Mergers & Acquisitions",
+                "Sustainability Testing",
+                "Sensitivity Testing and Analysis"
+            ],
+            "Fund": [
+                "Fund Management",
+                "Fund Raising"
+            ]
+        },
+        "Technology": {
+            "Solutions": [
+                "CRM Solutions",
+                "ERP Systems",
+                "Infrastructure Solutions",
+                "Networking & Systems",
+                "Integrations",
+                "Storage Solutions"
+            ],
+            "IT Services": [
+                "Mobile app Development",
+                "Tech Development",
+                "Web Development"
+            ]
+        }
+    },
+    "service_details": {
+        "Business Advisory": {
+            "intro": "The experienced Business Advisers at MAGAS offer the following services to help your business grow.",
+            "includes": [
+                "Business Plan Writing",
+                "Business Structuring",
+                "Business Formation and Setup",
+                "Business Valuations",
+                "Brand Consultancy",
+                "Management Consultancy",
+                "Succession planning (specifically for family-run businesses)",
+                "Tax Consultancy",
+                "Feasibility Studies and Research",
+                "KPI Identification",
+                "Business Marketing"
+            ]
+        },
+        "Brand Consultancy": {
+            "intro": "Our Brand Building Strategy includes",
+            "includes": [
+                "Getting the right name and purpose to your brand",
+                "Brand Positioning",
+                "Brand Competitor Research and Analysis",
+                "Brand Refresh or Rebrand Strategy"
+            ]
         }
     }
 }

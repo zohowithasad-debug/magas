@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Carbon;
+
 class ContentController extends Controller
 {
-    public function about() { return view('pages.about', ['content' => config('content')]); }
+    public function about()
+    {
+        return view('pages.about', ['content' => config('content')]);
+    }
+
     public function faq()
     {
         $faq = config('content.faq');
@@ -24,7 +30,7 @@ class ContentController extends Controller
 
             return [
                 'title' => $title, 'slug' => $slug, 'ext' => strtoupper($ext), 'kind' => $kind,
-                'added' => \Illuminate\Support\Carbon::createFromFormat('Y-m', $added)->format('F Y'),
+                'added' => Carbon::createFromFormat('Y-m', $added)->format('F Y'),
                 'url' => file_exists(public_path($path)) ? asset($path) : null,
                 'size' => file_exists(public_path($path)) ? round(filesize(public_path($path)) / 1024).' KB' : null,
             ];
@@ -32,7 +38,19 @@ class ContentController extends Controller
 
         return view('downloads.index', ['items' => $items]);
     }
-    public function advertising() { return view('pages.advertising', ['content' => config('content')]); }
-    public function solutions() { return view('pages.solutions', ['content' => config('content')]); }
-    public function alaCarte() { return view('pages.a-la-carte', ['groups' => config('content.a_la_carte')]); }
+
+    public function advertising()
+    {
+        return view('pages.advertising', ['content' => config('content')]);
+    }
+
+    public function solutions()
+    {
+        return view('pages.solutions', ['content' => config('content')]);
+    }
+
+    public function alaCarte()
+    {
+        return view('pages.a-la-carte', ['catalogue' => config('content.service_catalogue'), 'details' => config('content.service_details')]);
+    }
 }
