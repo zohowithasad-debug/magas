@@ -600,8 +600,9 @@ class MagasFlowsTest extends TestCase
         $this->assertStringContainsString('Read more', $strip);
         $this->assertSame(4, substr_count($strip, '<select'));                    // service type, industry, country, location
         $this->assertStringContainsString('Find service provider', $strip);
+        $withoutHoverCards = preg_replace('#<div id="tile-tip-\d".*?</div>\s*</li>#s', '', $html);   // the product tiles' hover cards say who each product is for
         foreach (['Service spotlight', 'Watch the MAGAS video', 'clients in the MAGAS Network', 'Businesses', 'Professionals'] as $extra) {
-            $this->assertStringNotContainsString($extra, $html, "'$extra' is not part of the live site's skeleton");
+            $this->assertStringNotContainsString($extra, $withoutHoverCards, "'$extra' is not part of the live site's skeleton");
         }
     }
 
@@ -611,10 +612,11 @@ class MagasFlowsTest extends TestCase
         preg_match('#<section id="advertising".*?</section>#s', $html, $m);
         $tiles = $m[0];
 
-        $this->assertSame(8, substr_count($tiles, '<li>'));
+        $this->assertSame(8, substr_count($tiles, '<li class="group relative">'));
+        $visible = preg_replace('#<div id="tile-tip-\d".*?</div>\s*</li>#s', '</li>', $tiles);      // the tiles as seen without hovering
         $this->assertMatchesRegularExpression('#SMEs.*PRO(?:\'|&\#039;)s.*Opportunities.*Classifieds.*Whitepapers.*Blogs.*Service packages.*Elite Network#s', $tiles);
-        $this->assertSame(3, preg_match_all('#badge-verified[^>]*>Free<#', $tiles));   // PRO's, Classifieds, Blogs, as on the live site
-        $this->assertStringNotContainsString('$', $tiles, 'Prices belong on the Advertise page, not in this row');
+        $this->assertSame(3, preg_match_all('#badge-verified[^>]*>Free<#', $visible));   // PRO's, Classifieds, Blogs, as on the live site
+        $this->assertStringNotContainsString('$', $visible, 'Prices show only in the hover cards, not on the tiles themselves');
         $this->assertStringContainsString('lg:grid-cols-8', $tiles);                                    // a single row on wide screens, as the client asked
         $this->assertStringContainsString('sm:grid-cols-4', $tiles);                                    // two rows of four on tablets, two across on phones
     }
@@ -664,7 +666,7 @@ class MagasFlowsTest extends TestCase
         $this->assertStringContainsString('List in SMEs', $m[0]);
     }
 
-    public function test_home_body_has_enquiry_sectors_and_banner_rails_around_the_main_sections(): void
+    public function test_home_body_has_the_enquiry_sectors_and_join_panels_after_the_main_sections(): void
     {
         Industry::create(['name' => 'Legal', 'slug' => 'legal']);
         $html = $this->get('/')->assertOk()->getContent();
@@ -672,17 +674,13 @@ class MagasFlowsTest extends TestCase
         // The main sections come first in the page (good for search engines and phones); wide screens move the rails beside them.
         $this->assertLessThan(strpos($html, 'Send your enquiry'), strpos($html, 'Pick a product to advertise'));
         $this->assertLessThan(strpos($html, 'Sectors we specialise'), strpos($html, 'Recent'));
-        $this->assertStringContainsString('xl:grid-cols-[minmax(0,1fr)_11rem]', $html);
 
         preg_match('#<aside aria-label="Enquiry and sectors".*?</aside>#s', $html, $left);
         $this->assertStringContainsString('action="'.url('contact-us').'"', $left[0]);            // reuses the existing enquiry endpoint
         $this->assertStringContainsString('Sign up free', $left[0]);
         $this->assertStringContainsString('?industry=', $left[0]);                                // each sector links to the filtered listings
 
-        preg_match('#<aside aria-label="Banner ads".*?</aside>#s', $html, $right);
-        $this->assertSame(3, substr_count($right[0], 'Ad space</span>'));        // three quiet placeholders, ready for ads later
-        $this->assertStringNotContainsString('<a ', $right[0]);                                   // nothing to click: no calls to action cluttering the page
-        $this->assertStringNotContainsString('Advertise with us', $right[0]);
+        $this->assertStringNotContainsString('aria-label="Banner ads"', $html);                  // the ad column was removed at the client's request
     }
 
     public function test_enquiry_from_the_home_page_rail_is_saved_as_a_lead(): void

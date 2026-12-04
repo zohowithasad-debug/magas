@@ -41,19 +41,19 @@ class HomeLayoutsTest extends TestCase
         $this->assertStringContainsString('mx-auto max-w-5xl', $slider[1]);           // the narrower centred slider it had
     }
 
-    public function test_version_b_is_the_wireframe_with_a_stretched_slider_floating_left_icons_and_a_right_column_that_stays_in_view(): void
+    public function test_version_b_is_the_wireframe_with_a_stretched_slider_and_floating_left_icons_and_no_ad_column(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
         preg_match('#<section id="slider".*?class="(relative[^"]*)"#s', $html, $slider);
         $this->assertStringNotContainsString('max-w-5xl', $slider[1]);                // stretches to the full width
-        $this->assertStringContainsString('xl:grid-cols-[minmax(0,1fr)_11rem]', $html);   // the middle and the banner column
         preg_match('#<aside aria-label="Enquiry and sectors"[^>]*>#', $html, $left);
-        preg_match('#<aside aria-label="Banner ads"[^>]*>#', $html, $right);
         $this->assertStringContainsString('xl:fixed', $left[0]);                       // the left panels float at the screen edge
         $this->assertStringContainsString('xl:start-3', $left[0]);
-        $this->assertStringContainsString('xl:sticky', $right[0]);                     // the right column stays while the middle moves
-        $this->assertStringContainsString('xl:top-24', $right[0]);
+        // The right-hand ad spaces are gone, so the main sections use the whole width.
+        $this->assertStringNotContainsString('aria-label="Banner ads"', $html);
+        $this->assertStringNotContainsString('Ad space', $html);
+        $this->assertStringNotContainsString('xl:grid-cols-[minmax(0,1fr)_11rem]', $html);
     }
 
     public function test_the_left_panels_are_round_icons_on_wide_screens(): void
@@ -189,7 +189,82 @@ class HomeLayoutsTest extends TestCase
         foreach (['/', '/home-classic'] as $url) {
             preg_match('#<section id="advertising".*?</section>#s', $this->get($url)->assertOk()->getContent(), $m);
             $this->assertStringContainsString('lg:grid-cols-8', $m[0], $url);
-            $this->assertSame(8, substr_count($m[0], '<li>'), $url);
+            $this->assertSame(8, substr_count($m[0], '<li class="group relative">'), $url);
         }
+    }
+
+    /** @return array<int, string> */
+    private function hoverCards(): array
+    {
+        preg_match('#<section id="advertising".*?</section>#s', $this->get('/')->assertOk()->getContent(), $m);
+        preg_match_all('#<div id="tile-tip-\d" role="tooltip".*?</div>\s*</li>#s', $m[0], $cards);
+
+        return $cards[0];
+    }
+
+    public function test_every_product_tile_has_a_hover_card_like_the_live_site(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<section id="advertising".*?</section>#s', $html, $section);
+
+        $this->assertCount(8, $this->hoverCards());
+        for ($i = 0; $i < 8; $i++) {
+            $this->assertStringContainsString('aria-describedby="tile-tip-'.$i.'"', $section[0]);    // a screen reader reads the description when the tile is focused
+        }
+        $this->assertStringContainsString('group-hover:visible', $section[0]);                      // shown when the mouse is over the tile
+        $this->assertStringContainsString('group-focus-within:visible', $section[0]);               // and when it is reached with the keyboard
+        $this->assertStringContainsString('pointer-events-none', $section[0]);                      // the card never blocks the tiles beside it
+    }
+
+    public function test_hover_cards_use_the_live_sites_descriptions(): void
+    {
+        $text = implode(' ', $this->hoverCards());
+
+        foreach ([
+            'For Business Owners, Enterprises, SME to Showcase their Products and Services',
+            'Suitable for all Professionals, Proprietors, Job Seekers, Freelancers &amp; Interns.',
+            'For Business Owners, Enterprises, Franchisors to Branch Out, Sell off, Raise Capital, etc.',
+            'Advertise your urgent business needs within MAGAS Community.',
+            'For professionals, innovators, and PRs to publish content and reach audiences.',
+            'Suitable for Business and Professional Blogs to promote your Products or Services',
+            'Perfect for service providers: full-page listing, free edits, media posts.',
+        ] as $description) {
+            $this->assertStringContainsString($description, $text);
+        }
+    }
+
+    public function test_hover_card_prices_come_from_the_product_data_and_free_products_say_free(): void
+    {
+        $cards = $this->hoverCards();
+        $products = collect(config('content.products'))->keyBy('name');
+
+        foreach ([0 => 'SMEs', 2 => 'Opportunities', 4 => 'Whitepapers and PR', 6 => 'Service packages'] as $i => $name) {
+            $this->assertStringContainsString($products[$name]['price'], $cards[$i], "$name shows its price");
+            $this->assertStringContainsString('half-yearly', $cards[$i]);
+        }
+        foreach ([1, 3, 5] as $i) {                                                                // PRO's, Classifieds, Blogs
+            $this->assertMatchesRegularExpression('#badge-verified[^>]*>Free<#', $cards[$i]);
+            $this->assertStringNotContainsString('$', str_replace('PRO Premium $99 p.y.', '', $cards[$i]));
+        }
+        $this->assertStringContainsString('PRO Premium $99 p.y.', $cards[1]);                       // the live site's extra line on the PRO card
+        $this->assertStringNotContainsString('$', $cards[7]);                                       // Elite Network has no price on the card
+        $this->assertStringContainsString('Subject to MAGAS evaluation and onboarding.', $cards[7]);
+    }
+
+    public function test_the_edge_tiles_keep_their_hover_cards_on_screen(): void
+    {
+        $cards = $this->hoverCards();
+
+        $this->assertStringContainsString('start-0', $cards[0]);                                    // first tile: card lines up with its left edge
+        $this->assertStringContainsString('end-0', $cards[7]);                                      // last tile: with its right edge
+        $this->assertStringContainsString('-translate-x-1/2', $cards[3]);                           // the others are centred under the tile
+    }
+
+    public function test_the_tile_section_does_not_clip_its_hover_cards(): void
+    {
+        preg_match('#<section id="advertising"[^>]*class="([^"]*)"#', $this->get('/')->assertOk()->getContent(), $m);
+
+        // content-visibility (the cv-auto class) would cut off anything hanging below the section.
+        $this->assertStringNotContainsString('cv-auto', $m[1]);
     }
 }

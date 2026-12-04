@@ -115,22 +115,45 @@
             ['Classifieds', 'clipboard', 'classifieds-general', 'Free'], ['Whitepapers', 'file', 'whitepaper-and-pr', null], ['Blogs', 'pen', 'blog', 'Free'],
             ['Service packages', 'box', 'services-packages', null], ['Elite Network', 'award', 'magas-network', null],
         ];
+        // What each tile says when hovered, as on the live site: [product for the price, description, extra line]
+        $tips = [
+            'SMEs' => ['SMEs', 'For Business Owners, Enterprises, SME to Showcase their Products and Services'],
+            "PRO's" => ['PRO Standard', 'Suitable for all Professionals, Proprietors, Job Seekers, Freelancers & Interns.', 'PRO Premium $99 p.y.'],
+            'Opportunities' => ['Opportunities', 'For Business Owners, Enterprises, Franchisors to Branch Out, Sell off, Raise Capital, etc.'],
+            'Classifieds' => ['Classifieds', 'Advertise your urgent business needs within MAGAS Community.'],
+            'Whitepapers' => ['Whitepapers and PR', 'For professionals, innovators, and PRs to publish content and reach audiences.'],
+            'Blogs' => ['Blogs', 'Suitable for Business and Professional Blogs to promote your Products or Services'],
+            'Service packages' => ['Service packages', 'Perfect for service providers: full-page listing, free edits, media posts.'],
+            'Elite Network' => [null, 'For professionals and businesses who join the Elite Network as an Associate or Channel Partner.', 'Subject to MAGAS evaluation and onboarding.'],
+        ];
     @endphp
-    {{-- Version B body: main sections in the middle and banner space on the right; enquiry, sectors and join float as icons on the left (wide screens). --}}
-    @if ($wireframe)
-    <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_11rem] xl:items-start xl:gap-6">
-    <div class="min-w-0">
-    @endif
-    <section id="advertising" class="{{ $sectionGap }} {{ $tinted }}">
+    <section id="advertising" class="mt-6 scroll-mt-24 {{ $tinted }}">
         <x-ui.section-header title="Pick a product to advertise" />
         <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
             @foreach ($tiles as [$label, $icon, $path, $badge])
-                <li>
-                    <a href="{{ url($path) }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center lg:p-3">
+                @php
+                    $tip = $tips[$label];
+                    $product = $tip[0] ? collect($content['products'])->firstWhere('name', $tip[0]) : null;
+                    $tipPlace = $loop->first ? 'start-0' : ($loop->last ? 'end-0' : 'start-1/2 -translate-x-1/2');
+                @endphp
+                <li class="group relative">
+                    <a href="{{ url($path) }}" aria-describedby="tile-tip-{{ $loop->index }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center lg:p-3">
                         <span class="tile-icon flex size-12 items-center justify-center rounded-panel bg-brand-50 text-brand-600"><x-ui.icon :name="$icon" class="size-6" /></span>
                         <span class="flex items-center gap-1 text-sm font-semibold text-ink-900">{{ $label }}<x-ui.icon name="arrow-right" class="tile-arrow size-3.5 text-brand-600" /></span>
                         @if ($badge)<x-ui.badge tone="verified" class="-mt-1.5">{{ $badge }}</x-ui.badge>@endif
                     </a>
+                    {{-- Hover card: appears on hover or keyboard focus, like the live site --}}
+                    <div id="tile-tip-{{ $loop->index }}" role="tooltip" class="tile-tip pointer-events-none invisible absolute top-full z-30 mt-2 w-60 translate-y-1 rounded-panel border border-ink-200 bg-white p-4 text-start opacity-0 shadow-stamp transition duration-150 ease-out-strong group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 {{ $tipPlace }}">
+                        <p class="font-display text-display-sm text-ink-900">{{ $tip[0] ?? $label }}</p>
+                        <p class="mt-1 text-sm leading-6 text-ink-700">{{ $tip[1] }}</p>
+                        @if (! empty($tip[2]))<p class="mt-1 text-xs font-semibold text-pending">{{ $tip[2] }}</p>@endif
+                        @if ($product)
+                            <p class="mt-3 flex flex-wrap items-center gap-2">
+                                @if ($product['price'] === 'Free')<x-ui.badge tone="verified">Free</x-ui.badge>@else<span class="inline-flex rounded-full bg-ink-900 px-2.5 py-0.5 text-xs font-semibold text-white">{{ $product['price'] }}</span>@endif
+                                @if ($product['note'])<span class="text-xs text-ink-600">{{ $product['note'] }}</span>@endif
+                            </p>
+                        @endif
+                    </div>
                 </li>
             @endforeach
         </ul>
@@ -335,8 +358,8 @@
         <p class="mt-4 text-center"><x-ui.button variant="secondary" size="sm" :href="url('blog')">View more</x-ui.button></p>
     </section>
 
+    {{-- Version B: enquiry, sectors, join and newsletter float as icons on the left (wide screens); below that they are ordinary panels here. --}}
     @if ($wireframe)
-    </div>
 
     {{-- Floating icons on the left edge. Each opens its panel beside it. Below the wide breakpoint they are ordinary panels. --}}
     <aside aria-label="Enquiry and sectors" class="mt-6 space-y-4 xl:fixed xl:start-3 xl:top-1/2 xl:z-40 xl:mt-0 xl:-translate-y-1/2 xl:space-y-2.5">
@@ -375,15 +398,6 @@
         </x-ui.dock-panel>
     </aside>
 
-    {{-- Reserved for ads later. Kept as quiet placeholders so the page stays clear of clutter until then. --}}
-    <aside aria-label="Banner ads" class="mt-6 space-y-4 xl:sticky xl:top-24 xl:self-start">
-        @foreach ([0, 1, 2] as $k)
-            <div class="flex items-center justify-center rounded-panel bg-ink-50 text-center {{ $k === 1 ? 'min-h-56' : 'min-h-40' }}">
-                <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">Ad space</span>
-            </div>
-        @endforeach
-    </aside>
-    </div>
     @endif
 
     {{-- 10. Elite Network: the same directory as the Network page --}}
