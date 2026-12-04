@@ -23,9 +23,10 @@ class HomeLayoutsTest extends TestCase
         $wireframe = $this->get('/')->assertOk()->getContent();
         $classic = $this->get('/home-classic')->assertOk()->getContent();
 
-        $ids = ['slider', 'about-us', 'advertising', 'professionalServices', 'latest', 'featured', 'classifieds', 'insights', 'blog', 'network', 'newsletter'];
-        $this->assertSame($ids, array_values(array_intersect($this->sectionIds($wireframe), $ids)));
-        $this->assertSame($ids, array_values(array_intersect($this->sectionIds($classic), $ids)));
+        $ids = ['slider', 'about-us', 'advertising', 'professionalServices', 'latest', 'featured', 'classifieds', 'insights', 'blog', 'network'];
+        $this->assertSame($ids, array_values(array_intersect($this->sectionIds($wireframe), [...$ids, 'newsletter'])));
+        // Version A is the single column with no icons, so it keeps the newsletter as the last section.
+        $this->assertSame([...$ids, 'newsletter'], array_values(array_intersect($this->sectionIds($classic), [...$ids, 'newsletter'])));
     }
 
     public function test_version_a_is_the_single_column_layout_without_side_columns(): void
@@ -60,10 +61,10 @@ class HomeLayoutsTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         preg_match('#<aside aria-label="Enquiry and sectors".*?</aside>#s', $html, $left);
-        $this->assertSame(3, substr_count($left[0], 'xl:size-12'));                    // one round icon button each
-        $this->assertSame(3, substr_count($left[0], 'xl:rounded-full'));
-        $this->assertSame(3, substr_count($left[0], 'xl:sr-only'));                    // the title is kept for screen readers
-        $this->assertSame(3, preg_match_all('#<svg[^>]*class="hidden size-5 text-brand-700 xl:block"#', $left[0]));
+        $this->assertSame(4, substr_count($left[0], 'xl:size-12'));                    // one round icon button each: enquiry, sectors, join, newsletter
+        $this->assertSame(4, substr_count($left[0], 'xl:rounded-full'));
+        $this->assertSame(4, substr_count($left[0], 'xl:sr-only'));                    // the title is kept for screen readers
+        $this->assertSame(4, preg_match_all('#<svg[^>]*class="hidden size-5 text-brand-700 xl:block"#', $left[0]));
     }
 
     public function test_slider_is_a_little_shorter_in_version_b_only(): void
@@ -93,9 +94,9 @@ class HomeLayoutsTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         preg_match('#<aside aria-label="Enquiry and sectors".*?</aside>#s', $html, $left);
-        $this->assertSame(3, substr_count($left[0], '@mouseenter="hover = true"'));   // enquiry, sectors, join
-        $this->assertSame(3, substr_count($left[0], 'aria-controls='));
-        $this->assertSame(3, substr_count($left[0], ':inert="! open"'));              // hidden content cannot be tabbed into while collapsed
+        $this->assertSame(4, substr_count($left[0], '@mouseenter="hover = true"'));   // enquiry, sectors, join, newsletter
+        $this->assertSame(4, substr_count($left[0], 'aria-controls='));
+        $this->assertSame(4, substr_count($left[0], ':inert="! open"'));              // hidden content cannot be tabbed into while collapsed
         $this->assertStringContainsString('(min-width: 1280px)', $left[0]);           // collapsing only happens on wide screens
         // Collapsed panels are hidden with CSS, so crawlers and screen readers still find the form and the sector links.
         $this->assertStringContainsString('Send enquiry', $left[0]);
@@ -133,5 +134,62 @@ class HomeLayoutsTest extends TestCase
     public function test_the_classic_page_keeps_working_for_everything_the_home_page_loads(): void
     {
         $this->get('/home-classic')->assertOk()->assertSee('Pick a product to advertise')->assertSee('Jump to a section', false);
+    }
+
+    public function test_the_newsletter_is_a_floating_icon_in_version_b_and_still_a_section_in_version_a(): void
+    {
+        $b = $this->get('/')->assertOk()->getContent();
+        $a = $this->get('/home-classic')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('<section id="newsletter"', $b);                  // gone from the bottom of the page
+        preg_match('#<aside aria-label="Enquiry and sectors".*?</aside>#s', $b, $left);
+        $this->assertStringContainsString('id="rail-newsletter-title"', $left[0]);              // now the fourth floating icon
+        $this->assertStringContainsString('action="'.url('newsletter').'"', $left[0]);
+        $this->assertStringContainsString('Subscribe', $left[0]);
+        $this->assertStringContainsString('<section id="newsletter"', $a);                     // version A has no icons, so it keeps the section
+    }
+
+    public function test_the_newsletter_icon_opens_by_itself_to_show_the_thanks_message(): void
+    {
+        $html = $this->withSession(['newsletter' => 'Thanks. You are subscribed.'])->get('/')->assertOk()->getContent();
+
+        preg_match('#<section aria-labelledby="rail-newsletter-title".*?</section>#s', $html, $panel);
+        $this->assertStringContainsString('Thanks. You are subscribed.', $panel[0]);
+        $this->assertStringContainsString('pinned: true', $panel[0]);                           // opens on load, so the message is seen
+        $this->assertStringContainsString('pinned: false', $this->get('/')->getContent());      // and stays closed on a normal visit
+    }
+
+    public function test_a_bad_newsletter_email_shows_in_the_newsletter_icon_and_not_in_the_enquiry_form(): void
+    {
+        $this->from('/')->post('/newsletter', ['email' => 'nope'])->assertRedirect('/');
+
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<section aria-labelledby="rail-newsletter-title".*?</section>#s', $html, $newsletter);
+        preg_match('#<section aria-labelledby="rail-enquiry-title".*?</section>#s', $html, $enquiry);
+
+        $this->assertStringContainsString('field-message', $newsletter[0]);
+        $this->assertStringContainsString('pinned: true', $newsletter[0]);
+        $this->assertStringNotContainsString('Fix these and try again', $enquiry[0]);           // the two forms keep their errors apart
+        $this->assertStringContainsString('pinned: false', $enquiry[0]);
+    }
+
+    public function test_a_sent_enquiry_opens_the_enquiry_icon_to_show_the_thanks_message(): void
+    {
+        $this->from('/')->post('/contact-us', ['name' => 'Sam', 'email' => 'sam@example.com', 'message' => 'Hello'])->assertRedirect('/');
+
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<section aria-labelledby="rail-enquiry-title".*?</section>#s', $html, $enquiry);
+
+        $this->assertStringContainsString('Thanks, we will get back to you shortly.', $enquiry[0]);
+        $this->assertStringContainsString('pinned: true', $enquiry[0]);
+    }
+
+    public function test_the_product_tiles_are_one_row_of_eight_in_both_layouts(): void
+    {
+        foreach (['/', '/home-classic'] as $url) {
+            preg_match('#<section id="advertising".*?</section>#s', $this->get($url)->assertOk()->getContent(), $m);
+            $this->assertStringContainsString('lg:grid-cols-8', $m[0], $url);
+            $this->assertSame(8, substr_count($m[0], '<li>'), $url);
+        }
     }
 }

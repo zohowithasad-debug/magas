@@ -123,10 +123,10 @@
     @endif
     <section id="advertising" class="{{ $sectionGap }} {{ $tinted }}">
         <x-ui.section-header title="Pick a product to advertise" />
-        <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 {{ $wireframe ? '' : 'lg:grid-cols-8' }}">
+        <ul data-reveal class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
             @foreach ($tiles as [$label, $icon, $path, $badge])
                 <li>
-                    <a href="{{ url($path) }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center">
+                    <a href="{{ url($path) }}" class="tile panel panel-lift relative flex h-full flex-col items-center gap-3 p-4 text-center lg:p-3">
                         <span class="tile-icon flex size-12 items-center justify-center rounded-panel bg-brand-50 text-brand-600"><x-ui.icon :name="$icon" class="size-6" /></span>
                         <span class="flex items-center gap-1 text-sm font-semibold text-ink-900">{{ $label }}<x-ui.icon name="arrow-right" class="tile-arrow size-3.5 text-brand-600" /></span>
                         @if ($badge)<x-ui.badge tone="verified" class="-mt-1.5">{{ $badge }}</x-ui.badge>@endif
@@ -340,7 +340,7 @@
 
     {{-- Floating icons on the left edge. Each opens its panel beside it. Below the wide breakpoint they are ordinary panels. --}}
     <aside aria-label="Enquiry and sectors" class="mt-6 space-y-4 xl:fixed xl:start-3 xl:top-1/2 xl:z-40 xl:mt-0 xl:-translate-y-1/2 xl:space-y-2.5">
-        <x-ui.dock-panel id="rail-enquiry" title="Send your enquiry" icon="mail">
+        <x-ui.dock-panel id="rail-enquiry" title="Send your enquiry" icon="mail" :open-on-load="session('status') || $errors->any()">
             <p class="mt-1 text-sm text-ink-600">Tell us what you need and the team will get back to you.</p>
             <div class="mt-4 pb-1"><x-flash /><x-lead-form :action="url('contact-us')" button="Send enquiry" /></div>
         </x-ui.dock-panel>
@@ -364,6 +364,15 @@
                 @endguest
             </div>
         </x-ui.dock-panel>
+            <x-ui.dock-panel id="rail-newsletter" title="Keep updated with our newsletter" icon="inbox" tone="tinted" :open-on-load="session('newsletter') || $errors->newsletter->any()">
+            <form method="post" action="{{ url('newsletter') }}" class="mt-3 pb-1">
+                @csrf
+                <label for="nl-email" class="sr-only">Email address</label>
+                <div class="flex flex-col gap-2"><input id="nl-email" name="email" type="email" required placeholder="Email" class="field"><x-ui.button type="submit" class="w-full"><x-ui.icon name="send" class="size-4" />Subscribe</x-ui.button></div>
+                @if (session('newsletter'))<p class="mt-2 text-sm font-medium text-verified" role="status">{{ session('newsletter') }}</p>@endif
+                @error('email', 'newsletter')<p class="field-message">{{ $message }}</p>@enderror
+            </form>
+        </x-ui.dock-panel>
     </aside>
 
     {{-- Reserved for ads later. Kept as quiet placeholders so the page stays clear of clutter until then. --}}
@@ -378,42 +387,26 @@
     @endif
 
     {{-- 10. Elite Network: the same directory as the Network page --}}
-    <section id="network" data-reveal class="{{ $sectionGap }} {{ $outlined }} text-center" x-data="{ tab: 'Clients' }">
+    <section id="network" data-reveal class="{{ $sectionGap }} {{ $outlined }} text-center">
         <h2 class="text-display-md">MAGAS Elite Network</h2>
-        <div class="mt-4 flex justify-center gap-2" role="tablist">
-            @foreach (['Clients' => $networkCounts['client'] ?? 0, 'Partners' => $networkCounts['partner'] ?? 0] as $t => $n)
-                <button type="button" role="tab" @click="tab = '{{ $t }}'" :aria-selected="tab === '{{ $t }}'" class="tab">{{ $t }} ({{ $n }})</button>
-            @endforeach
-        </div>
-        @foreach (['Clients' => [$clients, 'clients'], 'Partners' => [$partners, 'partners']] as $t => [$members, $tabParam])
-            <div x-show="tab === '{{ $t }}'" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="tabpanel">
-                @if ($members->isNotEmpty())
-                    <ul class="mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                        @foreach ($members as $m)
-                            <li>
-                                <a href="{{ url('magas-network?tab='.$tabParam) }}#directory" class="panel panel-lift flex h-full flex-col items-center gap-3 p-4 text-center">
-                                    @if ($m->logoUrl())<img src="{{ $m->logoUrl() }}" alt="" loading="lazy" class="h-14 w-full object-contain">
-                                    @else<x-ui.monogram :name="$m->name" class="h-14 w-full text-xl !rounded-control" />@endif
-                                    <span class="text-sm font-medium leading-5 text-ink-900">{{ $m->name }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                @else
-                    <div class="mx-auto mt-6 max-w-2xl rounded-panel border border-dashed border-ink-300 bg-paper-raised px-6 py-8">
-                        <p class="font-display text-display-sm">Partner listings are coming soon</p>
-                        <p class="mx-auto mt-1 max-w-prose text-sm text-ink-600">Elite members appear here once they have been evaluated and onboarded. Apply to be listed.</p>
-                    </div>
-                @endif
-            </div>
-        @endforeach
-        <div class="mt-6 flex flex-wrap justify-center gap-3">
-            <x-ui.button :href="url('magas-network?role=associate#apply')">Become an Associate</x-ui.button>
-            <x-ui.button :href="url('magas-network?role=channel#apply')">Become a Channel Partner</x-ui.button>
-            <x-ui.button variant="secondary" :href="url('magas-network#directory')">View all</x-ui.button>
+        @php($logos = $clients->concat($partners)->take(12))
+        @if ($logos->isNotEmpty())
+            {{-- Logos only. The name is in each image's alt text for screen readers and search engines. --}}
+            <ul class="mx-auto mt-6 grid max-w-5xl grid-cols-2 items-center gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6" aria-label="Elite Network members">
+                @foreach ($logos as $m)
+                    <li class="flex h-14 items-center justify-center">
+                        @if ($m->logoUrl())<img src="{{ $m->logoUrl() }}" alt="{{ $m->name }}" loading="lazy" decoding="async" class="max-h-14 w-full object-contain">
+                        @else<x-ui.monogram :name="$m->name" class="h-14 w-full text-xl !rounded-control" />@endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+        <div class="mt-6 flex justify-center">
+            <x-ui.button :href="url('magas-network#apply')">Join the Elite Membership</x-ui.button>
         </div>
     </section>
 
+    @unless ($wireframe)
     {{-- 11. Newsletter --}}
     <section id="newsletter" data-reveal class="{{ $sectionGap }} hero-surface flex flex-col items-center gap-4 rounded-panel border border-ink-200 p-6 md:flex-row md:justify-between">
         <div class="flex items-center gap-3"><span class="flex size-11 items-center justify-center rounded-full bg-brand-50 text-brand-600"><x-ui.icon name="mail" /></span><h2 class="font-display text-display-sm">Keep updated with our newsletter</h2></div>
@@ -422,9 +415,10 @@
             <label for="nl-email" class="sr-only">Email address</label>
             <div class="flex gap-2"><input id="nl-email" name="email" type="email" required placeholder="Email" class="field"><x-ui.button type="submit"><x-ui.icon name="send" class="size-4" />Subscribe</x-ui.button></div>
             @if (session('newsletter'))<p class="mt-2 text-sm font-medium text-verified" role="status">{{ session('newsletter') }}</p>@endif
-            @error('email')<p class="field-message">{{ $message }}</p>@enderror
+            @error('email', 'newsletter')<p class="field-message">{{ $message }}</p>@enderror
         </form>
     </section>
+    @endunless
 
     @unless ($wireframe)</div>@endunless
 

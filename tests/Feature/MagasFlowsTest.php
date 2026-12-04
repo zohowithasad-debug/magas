@@ -200,14 +200,14 @@ class MagasFlowsTest extends TestCase
         $this->post('/newsletter', ['email' => 'A@Example.com'])->assertSessionHas('newsletter');
         $this->post('/newsletter', ['email' => 'a@example.com'])->assertSessionHas('newsletter');
         $this->assertSame(1, Subscriber::count());
-        $this->post('/newsletter', ['email' => 'nope'])->assertSessionHasErrors('email');
+        $this->post('/newsletter', ['email' => 'nope'])->assertSessionHasErrors('email', null, 'newsletter');
     }
 
     public function test_home_page_keeps_the_live_site_section_order(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
         $positions = [];
-        foreach (['slider', 'about-us', 'advertising', 'professionalServices', 'latest', 'featured', 'classifieds', 'insights', 'blog', 'network', 'newsletter'] as $id) {
+        foreach (['slider', 'about-us', 'advertising', 'professionalServices', 'latest', 'featured', 'classifieds', 'insights', 'blog', 'network'] as $id) {
             $pos = strpos($html, 'id="'.$id.'"');
             $this->assertNotFalse($pos, "Section #$id is missing from the home page");
             $positions[] = $pos;
@@ -498,26 +498,46 @@ class MagasFlowsTest extends TestCase
         }
     }
 
-    public function test_home_network_section_shows_the_real_directory_with_counts(): void
+    public function test_home_network_section_is_just_logos_with_one_button_to_join_the_elite_membership(): void
     {
-        NetworkMember::create(['name' => 'Acme Trading', 'type' => 'client', 'sort' => 1]);
-        NetworkMember::create(['name' => 'Bolt Works', 'type' => 'client', 'sort' => 2]);
+        NetworkMember::create(['name' => 'Acme Trading', 'type' => 'client', 'sort' => 1, 'logo' => 'images/demo/network/cranmore.svg']);
+        NetworkMember::create(['name' => 'Bolt Works', 'type' => 'partner', 'sort' => 1, 'logo' => 'images/demo/network/splendour.svg']);
 
-        $this->get('/')->assertOk()
-            ->assertSee('Acme Trading')->assertSee('Bolt Works')
-            ->assertSee('Clients (2)')->assertSee('Partners (0)')
-            ->assertSee('Partner listings are coming soon')
-            ->assertDontSee('Client logos appear here')
-            ->assertSee('magas-network?tab=clients#directory', false);
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<section id="network".*?</section>#s', $html, $m);
+        $network = $m[0];
+
+        $this->assertStringContainsString('alt="Acme Trading"', $network);                  // clients and partners together, as logos
+        $this->assertStringContainsString('alt="Bolt Works"', $network);
+        $this->assertSame(2, substr_count($network, '<img'));
+        $this->assertStringNotContainsString('role="tablist"', $network);                    // no Clients and Partners tabs
+        $this->assertStringNotContainsString('Clients (', $network);                         // no counts
+        $this->assertStringNotContainsString('>Acme Trading<', $network);                    // the name is only in the alt text, not printed under the logo
+        $this->assertStringNotContainsString('Become an Associate', $network);               // one call to action only
+        $this->assertStringNotContainsString('View all', $network);
+        $this->assertStringContainsString('href="'.url('magas-network#apply').'"', $network);
+        $this->assertStringContainsString('>Join the Elite Membership<', $network);
     }
 
-    public function test_home_network_section_shows_at_most_six_members_per_tab(): void
+    public function test_home_network_section_shows_at_most_twelve_logos(): void
     {
         foreach (range(1, 9) as $i) {
-            NetworkMember::create(['name' => "Member $i", 'type' => 'client', 'sort' => $i]);
+            NetworkMember::create(['name' => "Client $i", 'type' => 'client', 'sort' => $i]);
+        }
+        foreach (range(1, 9) as $i) {
+            NetworkMember::create(['name' => "Partner $i", 'type' => 'partner', 'sort' => $i]);
         }
 
-        $this->get('/')->assertSee('Member 6')->assertDontSee('Member 7')->assertSee('Clients (9)');
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<section id="network".*?</section>#s', $html, $m);
+
+        // The controller hands over six of each; together that is twelve logo tiles.
+        $this->assertSame(12, substr_count($m[0], '<li class="flex h-14'));
+    }
+
+    public function test_the_elite_membership_button_leads_to_the_apply_section_on_the_network_page(): void
+    {
+        $this->get('/magas-network')->assertOk()->assertSee('id="apply"', false);
     }
 
     public function test_home_prices_match_the_advertise_page_and_what_checkout_charges(): void
@@ -585,7 +605,7 @@ class MagasFlowsTest extends TestCase
         }
     }
 
-    public function test_pick_a_product_has_eight_compact_tiles_in_the_live_order_four_across_in_the_centre_column(): void
+    public function test_pick_a_product_has_eight_compact_tiles_in_the_live_order_in_one_row(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
         preg_match('#<section id="advertising".*?</section>#s', $html, $m);
@@ -595,8 +615,8 @@ class MagasFlowsTest extends TestCase
         $this->assertMatchesRegularExpression('#SMEs.*PRO(?:\'|&\#039;)s.*Opportunities.*Classifieds.*Whitepapers.*Blogs.*Service packages.*Elite Network#s', $tiles);
         $this->assertSame(3, preg_match_all('#badge-verified[^>]*>Free<#', $tiles));   // PRO's, Classifieds, Blogs, as on the live site
         $this->assertStringNotContainsString('$', $tiles, 'Prices belong on the Advertise page, not in this row');
-        $this->assertStringContainsString('sm:grid-cols-4', $tiles);                                    // four across: the centre column sits between two side rails
-        $this->assertStringNotContainsString('lg:grid-cols-8', $tiles);
+        $this->assertStringContainsString('lg:grid-cols-8', $tiles);                                    // a single row on wide screens, as the client asked
+        $this->assertStringContainsString('sm:grid-cols-4', $tiles);                                    // two rows of four on tablets, two across on phones
     }
 
     public function test_main_sections_have_centred_titles_with_an_underline(): void
@@ -618,10 +638,10 @@ class MagasFlowsTest extends TestCase
         foreach (['List in SMEs', 'Post in Premium', 'Post in Standard', 'Upgrade to Premium', 'Post in Opportunities', 'Post in Classifieds', 'Post in Whitepapers and PR', 'Post in Blogs'] as $label) {
             $this->assertStringContainsString($label, $html, "Missing button: $label");
         }
-        // The live site says "View more" under each row. Its only "View all" is the one in the Elite Network section.
-        $this->assertSame(1, substr_count($html, '>View all<'));
+        // The Elite Network section is logos and one button to join, so there is no "View all" anywhere on the page now.
+        $this->assertSame(0, substr_count($html, '>View all<'));
         preg_match('#<section id="network".*?</section>#s', $html, $network);
-        $this->assertStringContainsString('>View all<', $network[0]);
+        $this->assertStringContainsString('>Join the Elite Membership<', $network[0]);
     }
 
     public function test_pro_premium_row_comes_before_pro_standard_and_both_are_plain_rows(): void

@@ -1,12 +1,12 @@
-@props(['id', 'title', 'icon', 'tone' => 'outlined'])
+@props(['id', 'title', 'icon', 'tone' => 'outlined', 'openOnLoad' => false])
 @php
     $chrome = $tone === 'tinted' ? 'bg-ink-50' : 'border border-ink-200 bg-white';
 @endphp
 {{-- A side panel. On wide screens it is a round floating icon that opens the panel beside it on hover, click or focus;
      below that it is an ordinary panel stacked on the page and always open. Without JavaScript the content is simply visible. --}}
 <section aria-labelledby="{{ $id }}-title"
-         x-data="{ wide: false, hover: false, pinned: false, get open() { return ! this.wide || this.hover || this.pinned },
-                   init() { const mq = window.matchMedia('(min-width: 1280px)'); this.wide = mq.matches; mq.addEventListener('change', (e) => { this.wide = e.matches }) } }"
+         x-data="{ wide: false, hover: false, pinned: {{ $openOnLoad ? 'true' : 'false' }}, get open() { return ! this.wide || this.hover || this.pinned },
+                   init() { const mq = window.matchMedia('(min-width: 1280px)'); this.wide = mq.matches; mq.addEventListener('change', (e) => { this.wide = e.matches }); @if ($openOnLoad) setTimeout(() => { this.pinned = false }, 7000); @endif } }"
          @mouseenter="hover = true" @mouseleave="hover = false" @focusin="pinned = true"
          @focusout="if (! $el.contains($event.relatedTarget)) pinned = false"
          @keydown.escape="pinned = false; hover = false"

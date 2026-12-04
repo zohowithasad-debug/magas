@@ -9,7 +9,7 @@ class NewsletterController extends Controller
 {
     public function store(Request $request)
     {
-        $data = $request->validate(['email' => 'required|email|max:190']);
+        $data = $request->validateWithBag('newsletter', ['email' => 'required|email|max:190']);
         Subscriber::firstOrCreate(['email' => strtolower($data['email'])]);
 
         // Same message whether new or existing, so the form can't be used to check who is subscribed.

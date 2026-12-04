@@ -185,6 +185,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(AdImageSeeder::class);
         $this->call(AdRatingSeeder::class);
+        $this->call(NetworkLogoSeeder::class);
     }
 
     /**
