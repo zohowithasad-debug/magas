@@ -1,12 +1,17 @@
-@php $a = $content['about']; @endphp
+@php
+    $a = $content['about'];
+    $eyebrow = 'inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 before:size-1.5 before:rounded-full before:bg-brand-500';
+@endphp
 <x-public-layout :title="$a['seo_title']" :description="$a['seo_description']">
     <x-ui.breadcrumb :items="[['Home', url('/')], ['About us', null]]" />
 
     {{-- Intro --}}
-    <section class="grid items-center gap-8 hero-surface rounded-panel border border-ink-200 p-6 sm:p-10 lg:grid-cols-5">
+    <section class="relative isolate grid items-center gap-8 overflow-hidden hero-surface rounded-panel border border-ink-200 p-6 sm:p-10 lg:grid-cols-5">
+        <div class="pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-brand-300/40 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-32 start-1/3 -z-10 size-80 rounded-full bg-verified/10 blur-3xl" aria-hidden="true"></div>
         <div class="lg:col-span-3">
             <span class="inline-flex -rotate-2 items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-stamp-brand">#Servicemedia</span>
-            <h1 class="mt-4 text-display-lg sm:text-display-xl">About MAGAS</h1>
+            <h1 class="mt-4 bg-gradient-to-br from-ink-950 via-ink-900 to-brand-700 bg-clip-text text-display-lg text-transparent sm:text-display-xl">About MAGAS</h1>
             <p class="mt-3 font-display text-display-md text-ink-800">
                 <span class="text-ink-500">{{ $a['tagline'][0] }}</span>
                 <span class="relative inline-block text-brand-700">{{ $a['tagline'][1] }}
@@ -23,7 +28,7 @@
                 <x-ui.button :href="url('services-ala-cart')">Explore services</x-ui.button>
                 <x-ui.button variant="secondary" :href="url('magas-network#apply')">Join the Elite Network</x-ui.button>
             </div>
-            <dl class="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-ink-200 pt-5 text-sm">
+            <dl class="mt-7 grid max-w-xl grid-cols-1 gap-3 text-sm sm:grid-cols-3 [&>div]:rounded-panel [&>div]:border [&>div]:border-ink-200 [&>div]:bg-white/80 [&>div]:p-3.5 [&>div]:shadow-stamp [&>div]:backdrop-blur">
                 <div><dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Serving businesses since</dt><dd class="font-display text-display-sm text-ink-900">2010</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Where</dt><dd class="font-display text-display-sm text-ink-900">India &amp; the GCC</dd></div>
                 <div><dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Services to order</dt><dd class="font-display text-display-sm text-ink-900">{{ collect(config('content.service_catalogue'))->flatten()->count() }}</dd></div>
@@ -31,6 +36,7 @@
         </div>
         {{-- Decorative: a globe with the three things MAGAS does drifting around it --}}
         <div class="relative mx-auto hidden size-72 lg:col-span-2 lg:block" aria-hidden="true">
+            <div class="absolute inset-10 rounded-full bg-brand-500/25 blur-3xl"></div>
             <div class="orbit-ring absolute inset-0 rounded-full border-2 border-dashed border-brand-300"></div>
             <div class="orbit-ring-rev absolute inset-8 rounded-full border border-dashed border-ink-300"></div>
             <div class="absolute inset-[4.5rem] flex items-center justify-center rounded-full bg-gradient-to-br from-brand-500 via-brand-700 to-ink-900 text-white shadow-stamp-brand"><x-ui.icon name="globe" class="size-12" /></div>
@@ -41,14 +47,18 @@
     </section>
 
     {{-- Service Media --}}
-    <section id="service-media" class="mt-12 scroll-mt-24 band-dark rounded-panel p-8 text-white sm:p-12" aria-labelledby="sm-h">
+    <section id="service-media" class="relative isolate mt-12 scroll-mt-24 overflow-hidden band-dark rounded-panel p-8 text-white sm:p-12" aria-labelledby="sm-h">
+        <div class="pointer-events-none absolute -start-20 -top-20 -z-10 size-96 rounded-full bg-brand-500/30 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-16 end-1/4 -z-10 size-72 rounded-full bg-verified/15 blur-3xl" aria-hidden="true"></div>
+        <span class="pointer-events-none absolute -bottom-10 end-6 -z-10 select-none font-display text-[18rem] font-bold leading-none text-white/[0.04]" aria-hidden="true">#</span>
         <div class="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             <div>
-                <h2 id="sm-h" class="font-display text-display-lg text-white">We defined the concept of "Service Media"</h2>
-                <blockquote class="mt-5 max-w-prose text-lg leading-8 text-ink-100">{{ $a['definition'] }}</blockquote>
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-100">Our concept</span>
+                <h2 id="sm-h" class="mt-4 font-display text-display-lg text-white">We defined the concept of "Service Media"</h2>
+                <blockquote class="mt-5 max-w-prose border-s-4 border-brand-400 ps-5 text-lg leading-8 text-ink-100">{{ $a['definition'] }}</blockquote>
                 @foreach ($a['definition_note'] as $note)<p class="mt-3 max-w-prose text-ink-300">{{ $note }}</p>@endforeach
             </div>
-            <div class="hidden rotate-2 rounded-panel bg-white p-7 text-center shadow-stamp lg:block" aria-hidden="true">
+            <div class="hidden rotate-2 rounded-panel bg-white p-7 text-center shadow-stamp transition-transform duration-300 ease-out-strong hover:rotate-0 motion-reduce:transition-none lg:block" aria-hidden="true">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">It's not</p>
                 <p class="mt-1 font-display text-display-md text-ink-400 line-through decoration-brand-500 decoration-[3px]">Social media</p>
                 <p class="mt-5 text-xs font-semibold uppercase tracking-wider text-ink-500">It's</p>
@@ -58,8 +68,8 @@
     </section>
 
     {{-- 360 ecosystem: six modules around one centre --}}
-    <section id="ecosystem" class="mt-16 scroll-mt-24 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="eco-h">
-        <h2 id="eco-h" class="text-center text-display-md">{{ $a['ecosystem']['title'] }}</h2>
+    <section id="ecosystem" class="relative mt-16 scroll-mt-24 overflow-hidden rounded-panel bg-gradient-to-b from-ink-50 to-white p-6 ring-1 ring-ink-200 sm:p-10" aria-labelledby="eco-h">
+        <div class="text-center"><span class="{{ $eyebrow }}">The platform</span><h2 id="eco-h" class="mt-3 text-display-md">{{ $a['ecosystem']['title'] }}</h2></div>
         @php
             $mods = $a['ecosystem']['modules'];
             $moduleLinks = ['advertising-products', 'opportunities', 'magas-network', 'blog', 'services-ala-cart', 'solutions'];
@@ -95,7 +105,8 @@
 
     {{-- Why MAGAS stands out: Service Media vs social media --}}
     <section id="why-magas" class="mt-16 scroll-mt-24 rounded-panel border border-ink-200 bg-white p-6 sm:p-10" aria-labelledby="why-h">
-        <h2 id="why-h" class="text-display-md">Why MAGAS stands out</h2>
+        <span class="{{ $eyebrow }}">The difference</span>
+        <h2 id="why-h" class="mt-3 text-display-md">Why MAGAS stands out</h2>
         <p class="mt-3 max-w-prose leading-7 text-ink-700">{{ $a['comparison']['intro'] }}</p>
 
         @php $rowIcons = ['target', 'shield', 'inbox', 'box', 'card', 'globe', 'users', 'award']; @endphp
@@ -106,12 +117,12 @@
                 <div class="rounded-2xl bg-ink-100 px-6 py-3 text-center font-display text-display-sm text-ink-600" role="columnheader">Social media</div>
             </div>
             @foreach ($a['comparison']['rows'] as $r => [$what, $us, $them])
-                <div class="mt-4 grid items-center gap-2 border-b border-ink-100 pb-4 last:border-b-0 md:mt-3 md:grid-cols-[1fr_10rem_1fr] md:gap-4 md:border-0 md:pb-0" role="row">
+                <div class="group/row mt-4 grid items-center gap-2 border-b border-ink-100 pb-4 last:border-b-0 md:mt-3 md:grid-cols-[1fr_10rem_1fr] md:gap-4 md:border-0 md:pb-0" role="row">
                     <div class="flex items-center gap-3 font-semibold text-ink-900 md:col-start-2 md:row-start-1 md:flex-col md:gap-1 md:text-center md:text-sm" role="rowheader">
                         <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600" aria-hidden="true"><x-ui.icon :name="$rowIcons[$r % count($rowIcons)]" class="size-5" /></span>{{ $what }}
                     </div>
-                    <div class="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-5 py-3 text-sm leading-6 text-white md:col-start-1 md:row-start-1 md:text-end" role="cell"><span class="mb-0.5 block text-xs font-semibold text-brand-100 md:hidden">MAGAS Service Media</span>{{ $us }}</div>
-                    <div class="rounded-2xl bg-ink-100 px-5 py-3 text-sm leading-6 text-ink-700 md:col-start-3 md:row-start-1" role="cell"><span class="mb-0.5 block text-xs font-semibold text-ink-500 md:hidden">Social media</span>{{ $them }}</div>
+                    <div class="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-5 py-3 text-sm leading-6 text-white transition-[transform,box-shadow] duration-200 ease-out-strong group-hover/row:-translate-x-1 group-hover/row:shadow-stamp-brand motion-reduce:transition-none md:col-start-1 md:row-start-1 md:text-end" role="cell"><span class="mb-0.5 block text-xs font-semibold text-brand-100 md:hidden">MAGAS Service Media</span>{{ $us }}</div>
+                    <div class="rounded-2xl bg-ink-100 px-5 py-3 text-sm leading-6 text-ink-700 transition-transform duration-200 ease-out-strong group-hover/row:translate-x-1 motion-reduce:transition-none md:col-start-3 md:row-start-1" role="cell"><span class="mb-0.5 block text-xs font-semibold text-ink-500 md:hidden">Social media</span>{{ $them }}</div>
                 </div>
             @endforeach
         </div>
@@ -119,15 +130,21 @@
     </section>
 
     {{-- USP --}}
-    <section class="mt-16 hero-surface rounded-panel border border-ink-200 px-6 py-12 text-center sm:px-12" aria-labelledby="usp-h">
-        <span class="block font-display text-[5rem] leading-[0.6] text-brand-300" aria-hidden="true">“</span>
-        <h2 id="usp-h" class="mt-4 text-sm font-semibold text-ink-600">{{ $a['usp']['title'] }}</h2>
-        <blockquote class="mx-auto mt-4 max-w-3xl font-display text-display-lg text-ink-900 sm:text-display-xl">{{ $a['usp']['quote'] }}</blockquote>
+    <section class="relative isolate mt-16 overflow-hidden band-dark rounded-panel px-6 py-16 text-center text-white sm:px-12" aria-labelledby="usp-h">
+        <div class="pointer-events-none absolute start-1/2 top-0 -z-10 size-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/40 blur-3xl" aria-hidden="true"></div>
+        <span class="block font-display text-[7rem] leading-[0.6] text-brand-400" aria-hidden="true">“</span>
+        <h2 id="usp-h" class="mt-6 text-xs font-semibold uppercase tracking-wider text-brand-100">{{ $a['usp']['title'] }}</h2>
+        <blockquote class="mx-auto mt-5 max-w-3xl font-display text-display-lg text-white sm:text-display-xl">{{ $a['usp']['quote'] }}</blockquote>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <x-ui.button :href="url('advertising-products')">Start advertising</x-ui.button>
+            <x-ui.button variant="secondary" :href="url('contact-us?service=About+MAGAS')" class="!border-white/40 !bg-transparent !text-white hover:!bg-white/10">Talk to us</x-ui.button>
+        </div>
     </section>
 
     {{-- Who it helps --}}
     <section id="who-we-help" class="mt-16 scroll-mt-24 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="helps-h">
-        <h2 id="helps-h" class="text-display-md">How MAGAS helps</h2>
+        <span class="{{ $eyebrow }}">Who it is for</span>
+        <h2 id="helps-h" class="mt-3 text-display-md">How MAGAS helps</h2>
         <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($a['audiences'] as [$who, $icon, $what])
                 <li class="panel panel-lift p-5">
