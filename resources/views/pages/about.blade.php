@@ -13,7 +13,21 @@
                     <svg class="absolute -bottom-2 start-0 h-2 w-full text-brand-500/70" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8c30-8 60 6 96-2s64 4 100-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                 </span>
             </p>
-            <p class="mt-6 max-w-prose text-lg leading-8 text-ink-800">{{ $a['blurb'] }}</p>
+            @php
+                $lead = \Illuminate\Support\Str::before($a['blurb'], '. ').'.';
+                $rest = trim(\Illuminate\Support\Str::after($a['blurb'], '. '));
+            @endphp
+            <p class="mt-6 max-w-prose text-xl font-medium leading-8 text-ink-900">{{ $lead }}</p>
+            <p class="mt-3 max-w-prose leading-7 text-ink-700">{{ $rest }}</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <x-ui.button :href="url('services-ala-cart')">Explore services</x-ui.button>
+                <x-ui.button variant="secondary" :href="url('magas-network#apply')">Join the Elite Network</x-ui.button>
+            </div>
+            <dl class="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-ink-200 pt-5 text-sm">
+                <div><dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Serving businesses since</dt><dd class="font-display text-display-sm text-ink-900">2010</dd></div>
+                <div><dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Where</dt><dd class="font-display text-display-sm text-ink-900">India &amp; the GCC</dd></div>
+                <div><dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Services to order</dt><dd class="font-display text-display-sm text-ink-900">{{ collect(config('content.service_catalogue'))->flatten()->count() }}</dd></div>
+            </dl>
         </div>
         {{-- Decorative: a globe with the three things MAGAS does drifting around it --}}
         <div class="relative mx-auto hidden size-72 lg:col-span-2 lg:block" aria-hidden="true">
@@ -27,7 +41,7 @@
     </section>
 
     {{-- Service Media --}}
-    <section class="mt-12 band-dark rounded-panel p-8 text-white sm:p-12" aria-labelledby="sm-h">
+    <section id="service-media" class="mt-12 scroll-mt-24 band-dark rounded-panel p-8 text-white sm:p-12" aria-labelledby="sm-h">
         <div class="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             <div>
                 <h2 id="sm-h" class="font-display text-display-lg text-white">We defined the concept of "Service Media"</h2>
@@ -44,10 +58,11 @@
     </section>
 
     {{-- 360 ecosystem: six modules around one centre --}}
-    <section class="mt-16 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="eco-h">
+    <section id="ecosystem" class="mt-16 scroll-mt-24 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="eco-h">
         <h2 id="eco-h" class="text-center text-display-md">{{ $a['ecosystem']['title'] }}</h2>
         @php
             $mods = $a['ecosystem']['modules'];
+            $moduleLinks = ['advertising-products', 'opportunities', 'magas-network', 'blog', 'services-ala-cart', 'solutions'];
             $tones = ['bg-brand-50 text-brand-600', 'bg-verified-soft text-verified', 'bg-pending-soft text-pending', 'bg-ink-100 text-ink-800', 'bg-brand-100 text-brand-700', 'bg-verified-soft text-verified'];
         @endphp
         <div class="mt-8 grid items-center gap-5 lg:grid-cols-[1fr_auto_1fr]">
@@ -65,9 +80,11 @@
                 @else
                     <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
                         @foreach ($column as $n => [$name, $icon, $text])
-                            <li class="panel panel-lift flex gap-4 p-5">
-                                <span class="flex size-11 shrink-0 items-center justify-center rounded-panel {{ $tones[$col === 0 ? $n : 3 + $n] }}"><x-ui.icon :name="$icon" class="size-6" /></span>
-                                <div><h3 class="font-display text-display-sm">{{ $name }}</h3><p class="mt-1 text-sm leading-6 text-ink-700">{{ $text }}</p></div>
+                            <li class="panel panel-lift">
+                                <a href="{{ url($moduleLinks[$col === 0 ? $n : 3 + $n]) }}" class="group/link flex gap-4 p-5 text-inherit no-underline">
+                                    <span class="flex size-11 shrink-0 items-center justify-center rounded-panel {{ $tones[$col === 0 ? $n : 3 + $n] }}"><x-ui.icon :name="$icon" class="size-6" /></span>
+                                    <div><h3 class="font-display text-display-sm">{{ $name }}<x-ui.icon name="arrow-right" class="ms-1.5 inline size-4 -translate-x-1 text-brand-600 opacity-0 transition-[transform,opacity] duration-150 group-hover/link:translate-x-0 group-hover/link:opacity-100 group-focus-visible/link:translate-x-0 group-focus-visible/link:opacity-100 motion-reduce:transition-none" /></h3><p class="mt-1 text-sm leading-6 text-ink-700">{{ $text }}</p></div>
+                                </a>
                             </li>
                         @endforeach
                     </ul>
@@ -77,7 +94,7 @@
     </section>
 
     {{-- Why MAGAS stands out: Service Media vs social media --}}
-    <section class="mt-16 rounded-panel border border-ink-200 bg-white p-6 sm:p-10" aria-labelledby="why-h">
+    <section id="why-magas" class="mt-16 scroll-mt-24 rounded-panel border border-ink-200 bg-white p-6 sm:p-10" aria-labelledby="why-h">
         <h2 id="why-h" class="text-display-md">Why MAGAS stands out</h2>
         <p class="mt-3 max-w-prose leading-7 text-ink-700">{{ $a['comparison']['intro'] }}</p>
 
@@ -109,7 +126,7 @@
     </section>
 
     {{-- Who it helps --}}
-    <section class="mt-16 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="helps-h">
+    <section id="who-we-help" class="mt-16 scroll-mt-24 rounded-panel bg-ink-50 p-6 sm:p-10" aria-labelledby="helps-h">
         <h2 id="helps-h" class="text-display-md">How MAGAS helps</h2>
         <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($a['audiences'] as [$who, $icon, $what])
@@ -128,7 +145,7 @@
     </section>
 
     {{-- Investors --}}
-    <section class="mt-16 grid gap-6 rounded-panel border border-ink-200 bg-ink-100/70 p-6 backdrop-blur sm:p-10 lg:grid-cols-3" aria-labelledby="proj-h">
+    <section id="investors" class="mt-16 scroll-mt-24 grid gap-6 rounded-panel border border-ink-200 bg-ink-100/70 p-6 backdrop-blur sm:p-10 lg:grid-cols-3" aria-labelledby="proj-h">
         <h2 id="proj-h" class="text-display-md">For investors</h2>
         <div class="lg:col-span-2">
             <p class="max-w-prose leading-7 text-ink-800">{{ $a['projects'] }}</p>
@@ -136,7 +153,7 @@
         </div>
     </section>
 
-    <section class="mt-16">
+    <section id="faq" class="mt-16 scroll-mt-24">
         <div class="flex items-end justify-between gap-3"><h2 class="text-display-md">Frequently asked questions</h2><x-ui.button variant="ghost" size="sm" :href="url('Faq')">All {{ count($content['faq']) }} questions</x-ui.button></div>
         <div class="mt-5"><x-ui.faq :items="array_slice($content['faq'], 0, 6)" /></div>
     </section>
@@ -145,4 +162,6 @@
         <div><h2 class="font-display text-display-md text-white">Ready to put your business on MAGAS?</h2><p class="mt-1 text-ink-300">Sign up free and post your first listing in minutes.</p></div>
         <div class="flex flex-wrap gap-3"><x-ui.button :href="route('register')">Sign up free</x-ui.button><x-ui.button variant="secondary" :href="url('advertising-products')" class="!border-white !bg-transparent !text-white hover:!bg-white hover:!text-ink-900">See plans</x-ui.button></div>
     </section>
+
+    <x-ui.jump-menu :items="['service-media' => 'Service Media', 'ecosystem' => 'Ecosystem', 'why-magas' => 'Why MAGAS', 'who-we-help' => 'Who we help', 'investors' => 'Investors', 'faq' => 'FAQ']" />
 </x-public-layout>
