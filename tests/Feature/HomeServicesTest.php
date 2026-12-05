@@ -118,7 +118,8 @@ class HomeServicesTest extends TestCase
         $html = $this->get('/services-ala-cart')->assertOk()->getContent();
 
         foreach (config('content.service_catalogue') as $category => $groups) {
-            $this->assertStringContainsString($category.'<span', $html);                 // the category tab, with its service count
+            $this->assertStringContainsString('>'.$category.'</span>', $html);                 // the category card
+            $this->assertStringContainsString(collect($groups)->flatten()->count().' services', $html);   // with its service count
             foreach ($groups as $heading => $items) {
                 if ($heading !== '') {
                     $this->assertStringContainsString($heading, $html, "$heading sub-category is listed");
