@@ -107,11 +107,17 @@
     <section id="why-magas" class="mt-16 scroll-mt-24 rounded-panel border border-ink-200 bg-white p-6 sm:p-10" aria-labelledby="why-h">
         <span class="{{ $eyebrow }}">The difference</span>
         <h2 id="why-h" class="mt-3 text-display-md">Why MAGAS stands out</h2>
-        <p class="mt-3 max-w-prose leading-7 text-ink-700">{{ $a['comparison']['intro'] }}</p>
+        <div class="mt-3 grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+            <p class="max-w-prose leading-7 text-ink-700">{{ $a['comparison']['intro'] }}</p>
+            <div class="flex items-center gap-4 rounded-panel border border-brand-200 bg-gradient-to-br from-brand-50 to-white px-6 py-4 shadow-stamp">
+                <span class="font-display text-[3rem] font-bold leading-none text-brand-700">{{ count($a['comparison']['rows']) }}</span>
+                <span class="text-sm font-semibold leading-5 text-ink-800">ways MAGAS<br>differs from<br>social media</span>
+            </div>
+        </div>
 
         @php $rowIcons = ['target', 'shield', 'inbox', 'box', 'card', 'globe', 'users', 'award']; @endphp
         <div class="mt-8" role="table" aria-label="MAGAS Service Media compared with social media">
-            <div class="hidden grid-cols-[1fr_10rem_1fr] items-center gap-4 md:grid" role="row">
+            <div class="sticky top-14 z-10 -mx-2 hidden grid-cols-[1fr_10rem_1fr] items-center gap-4 rounded-2xl bg-white/90 px-2 py-2 backdrop-blur md:grid" role="row">
                 <div class="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-6 py-3 text-center font-display text-display-sm text-white shadow-stamp-brand" role="columnheader">MAGAS Service Media</div>
                 <div class="text-center" aria-hidden="true"><span class="inline-flex size-11 items-center justify-center rounded-full bg-white font-display text-sm font-bold text-brand-700 shadow-stamp">VS</span></div>
                 <div class="rounded-2xl bg-ink-100 px-6 py-3 text-center font-display text-display-sm text-ink-600" role="columnheader">Social media</div>
@@ -121,12 +127,15 @@
                     <div class="flex items-center gap-3 font-semibold text-ink-900 md:col-start-2 md:row-start-1 md:flex-col md:gap-1 md:text-center md:text-sm" role="rowheader">
                         <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600" aria-hidden="true"><x-ui.icon :name="$rowIcons[$r % count($rowIcons)]" class="size-5" /></span>{{ $what }}
                     </div>
-                    <div class="rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-5 py-3 text-sm leading-6 text-white transition-[transform,box-shadow] duration-200 ease-out-strong group-hover/row:-translate-x-1 group-hover/row:shadow-stamp-brand motion-reduce:transition-none md:col-start-1 md:row-start-1 md:text-end" role="cell"><span class="mb-0.5 block text-xs font-semibold text-brand-100 md:hidden">MAGAS Service Media</span>{{ $us }}</div>
-                    <div class="rounded-2xl bg-ink-100 px-5 py-3 text-sm leading-6 text-ink-700 transition-transform duration-200 ease-out-strong group-hover/row:translate-x-1 motion-reduce:transition-none md:col-start-3 md:row-start-1" role="cell"><span class="mb-0.5 block text-xs font-semibold text-ink-500 md:hidden">Social media</span>{{ $them }}</div>
+                    <div class="flex items-start gap-3 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-5 py-3 text-sm leading-6 text-white transition-[transform,box-shadow] duration-200 ease-out-strong group-hover/row:-translate-x-1 group-hover/row:shadow-stamp-brand motion-reduce:transition-none md:col-start-1 md:row-start-1 md:flex-row-reverse md:text-end" role="cell"><svg class="mt-0.5 size-5 shrink-0 text-white" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" fill-opacity=".25"/><path d="M6 10.5l2.5 2.5L14 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="mb-0.5 block text-xs font-semibold text-brand-100 md:hidden">MAGAS Service Media</span>{{ $us }}</span></div>
+                    <div class="flex items-start gap-3 rounded-2xl bg-ink-100 px-5 py-3 text-sm leading-6 text-ink-700 transition-transform duration-200 ease-out-strong group-hover/row:translate-x-1 motion-reduce:transition-none md:col-start-3 md:row-start-1" role="cell"><svg class="mt-0.5 size-5 shrink-0 text-ink-400" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" fill-opacity=".25"/><path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="mb-0.5 block text-xs font-semibold text-ink-500 md:hidden">Social media</span>{{ $them }}</span></div>
                 </div>
             @endforeach
         </div>
-        <p class="mt-6 max-w-prose leading-7 text-ink-700">{{ $a['comparison']['outro'] }}</p>
+        <div class="mt-8 flex flex-col items-start justify-between gap-4 rounded-panel bg-ink-50 p-6 ring-1 ring-ink-200 sm:flex-row sm:items-center">
+            <p class="max-w-prose leading-7 text-ink-800">{{ $a['comparison']['outro'] }}</p>
+            <x-ui.button :href="url('advertising-products')" class="shrink-0">See the plans</x-ui.button>
+        </div>
     </section>
 
     {{-- USP --}}
