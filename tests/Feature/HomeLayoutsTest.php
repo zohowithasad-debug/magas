@@ -197,9 +197,21 @@ class HomeLayoutsTest extends TestCase
     private function hoverCards(): array
     {
         preg_match('#<section id="advertising".*?</section>#s', $this->get('/')->assertOk()->getContent(), $m);
-        preg_match_all('#<div id="tile-tip-\d" role="tooltip".*?</div>\s*</li>#s', $m[0], $cards);
+        preg_match_all('#<a id="tile-tip-\d".*?</a>\s*</div>\s*</li>#s', $m[0], $cards);
 
         return $cards[0];
+    }
+
+    public function test_a_flipped_tile_is_still_a_link_to_the_same_landing_page(): void
+    {
+        preg_match('#<section id="advertising".*?</section>#s', $this->get('/')->assertOk()->getContent(), $section);
+        preg_match_all('#<a href="([^"]+)" aria-describedby="tile-tip-(\d)"#', $section[0], $fronts, PREG_SET_ORDER);
+
+        $this->assertCount(8, $fronts);
+        foreach ($fronts as [, $href, $i]) {
+            $this->assertStringContainsString('<a id="tile-tip-'.$i.'" href="'.$href.'"', $section[0]);   // the back face links where the front does
+        }
+        $this->assertStringContainsString('group-hover:pointer-events-auto', $section[0]);               // and takes clicks once the card has flipped
     }
 
     public function test_every_product_tile_has_a_hover_card_like_the_live_site(): void

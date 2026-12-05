@@ -145,7 +145,7 @@
                             @if ($badge)<x-ui.badge tone="verified" class="-mt-1.5">{{ $badge }}</x-ui.badge>@endif
                         </a>
                         {{-- Back of the card: the flip shows what the product is for, as on the live site --}}
-                        <div id="tile-tip-{{ $loop->index }}" role="tooltip" class="flip-face flip-back pointer-events-none invisible absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-panel border border-brand-500 bg-gradient-to-br from-brand-50 to-white p-3 text-center shadow-stamp transition-[visibility] delay-300 group-focus-within:visible group-focus-within:delay-0 group-hover:visible group-hover:delay-0">
+                        <a id="tile-tip-{{ $loop->index }}" href="{{ url($path) }}" tabindex="-1" aria-label="{{ $label }}: learn more" class="flip-face flip-back pointer-events-none invisible absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-panel border border-brand-500 bg-gradient-to-br from-brand-50 to-white p-3 text-center no-underline shadow-stamp transition-[visibility] delay-300 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:delay-0 group-hover:pointer-events-auto group-hover:visible group-hover:delay-0">
                             <p class="font-display text-sm font-semibold leading-tight text-ink-900">{{ $tip[0] ?? $label }}</p>
                             <p class="text-[0.7rem] leading-snug text-ink-700">{{ $tip[1] }}</p>
                             @if (! empty($tip[2]))<p class="text-[0.65rem] font-semibold leading-tight text-pending">{{ $tip[2] }}</p>@endif
@@ -156,7 +156,7 @@
                                 </p>
                             @endif
                             <p class="mt-1 text-[0.7rem] font-semibold text-brand-700">Learn more &rarr;</p>
-                        </div>
+                        </a>
                     </div>
                 </li>
             @endforeach

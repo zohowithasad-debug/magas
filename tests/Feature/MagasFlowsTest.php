@@ -600,7 +600,7 @@ class MagasFlowsTest extends TestCase
         $this->assertStringContainsString('Read more', $strip);
         $this->assertSame(4, substr_count($strip, '<select'));                    // service type, industry, country, location
         $this->assertStringContainsString('Find service provider', $strip);
-        $withoutHoverCards = preg_replace('#<div id="tile-tip-\d".*?</div>\s*</li>#s', '', $html);   // the product tiles' hover cards say who each product is for
+        $withoutHoverCards = preg_replace('#<a id="tile-tip-\d".*?</a>\s*</div>\s*</li>#s', '', $html);   // the product tiles' hover cards say who each product is for
         foreach (['Service spotlight', 'Watch the MAGAS video', 'clients in the MAGAS Network', 'Businesses', 'Professionals'] as $extra) {
             $this->assertStringNotContainsString($extra, $withoutHoverCards, "'$extra' is not part of the live site's skeleton");
         }
@@ -613,7 +613,7 @@ class MagasFlowsTest extends TestCase
         $tiles = $m[0];
 
         $this->assertSame(8, substr_count($tiles, '<li class="group relative flip-scene">'));
-        $visible = preg_replace('#<div id="tile-tip-\d".*?</div>\s*</li>#s', '</li>', $tiles);      // the tiles as seen without hovering
+        $visible = preg_replace('#<a id="tile-tip-\d".*?</a>\s*</div>\s*</li>#s', '</li>', $tiles);      // the tiles as seen without hovering
         $visible = preg_replace('#<a [^>]*data-featured-product.*?</a>#s', '', $visible);              // and without the featured product advert under them
         $this->assertMatchesRegularExpression('#SMEs.*PRO(?:\'|&\#039;)s.*Opportunities.*Classifieds.*Whitepapers.*Blogs.*Service packages.*Elite Network#s', $tiles);
         $this->assertSame(3, preg_match_all('#badge-verified[^>]*>Free<#', $visible));   // PRO's, Classifieds, Blogs, as on the live site
