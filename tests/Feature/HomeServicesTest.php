@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Lead;
 use App\Models\NetworkMember;
 use App\Models\ServicePackage;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -233,7 +234,7 @@ class HomeServicesTest extends TestCase
     public function test_elite_logos_sit_centred_in_equal_boxes_like_the_live_site(): void
     {
         foreach (['cranmore', 'splendour', 'relactant'] as $i => $file) {
-            NetworkMember::create(['name' => "Member $i", 'type' => 'client', 'sort' => $i, 'logo' => "images/demo/network/$file.svg"]);
+            NetworkMember::create(['name' => "Member $i", 'type' => 'client', 'sort' => $i, 'logo' => "images/network/$file.webp"]);
         }
         $network = $this->section($this->get('/')->assertOk()->getContent(), 'network');
 
@@ -245,11 +246,14 @@ class HomeServicesTest extends TestCase
         $this->assertStringContainsString('aria-label="Scroll right"', $network);
     }
 
-    public function test_the_demo_logos_fit_the_same_120_by_100_shape(): void
+    public function test_every_seeded_elite_member_gets_a_real_logo(): void
     {
-        foreach (glob(public_path('images/demo/network/*.svg')) as $file) {
-            $this->assertStringContainsString('viewBox="0 0 120 100"', file_get_contents($file), basename($file));
-            $this->assertStringContainsString('text-anchor="middle"', file_get_contents($file), basename($file).' keeps its name centred');
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertGreaterThan(0, NetworkMember::count());
+        foreach (NetworkMember::all() as $member) {
+            $this->assertNotNull($member->logoUrl(), $member->name.' has a logo file');
+            $this->assertStringEndsWith('.webp', $member->logo);
         }
     }
 }

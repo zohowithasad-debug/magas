@@ -500,8 +500,8 @@ class MagasFlowsTest extends TestCase
 
     public function test_home_network_section_is_just_logos_with_one_button_to_join_the_elite_membership(): void
     {
-        NetworkMember::create(['name' => 'Acme Trading', 'type' => 'client', 'sort' => 1, 'logo' => 'images/demo/network/cranmore.svg']);
-        NetworkMember::create(['name' => 'Bolt Works', 'type' => 'partner', 'sort' => 1, 'logo' => 'images/demo/network/splendour.svg']);
+        NetworkMember::create(['name' => 'Acme Trading', 'type' => 'client', 'sort' => 1, 'logo' => 'images/network/cranmore.webp']);
+        NetworkMember::create(['name' => 'Bolt Works', 'type' => 'partner', 'sort' => 1, 'logo' => 'images/network/splendour.webp']);
 
         $html = $this->get('/')->assertOk()->getContent();
         preg_match('#<section id="network".*?</section>#s', $html, $m);
