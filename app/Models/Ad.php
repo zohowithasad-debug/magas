@@ -42,6 +42,11 @@ class Ad extends Model
         return $this->belongsTo(City::class);
     }
 
+    public function posts()
+    {
+        return $this->hasMany(ListingPost::class);
+    }
+
     public function ratings()
     {
         return $this->hasMany(AdRating::class);

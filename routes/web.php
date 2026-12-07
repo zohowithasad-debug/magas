@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdController;
 use App\Http\Controllers\Admin\AdReviewController;
 use App\Http\Controllers\Admin\LeadAdminController;
+use App\Http\Controllers\Admin\ListingPostReviewController;
 use App\Http\Controllers\Admin\OrderAdminController;
 use App\Http\Controllers\AdRatingController;
 use App\Http\Controllers\Auth\GoogleController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\Dashboard\AdController as DashboardAdController;
 use App\Http\Controllers\Dashboard\EnquiryController;
+use App\Http\Controllers\Dashboard\ListingPostController;
 use App\Http\Controllers\Dashboard\OverviewController;
 use App\Http\Controllers\Dashboard\SavedController;
 use App\Http\Controllers\LeadController;
@@ -88,6 +90,9 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     Route::patch('enquiries/{lead}/read', [EnquiryController::class, 'toggle'])->name('enquiries.toggle');
     Route::get('saved', [SavedController::class, 'index'])->name('saved.index');
     Route::resource('ads', DashboardAdController::class)->except('show');
+    Route::get('ads/{ad}/posts', [ListingPostController::class, 'index'])->name('posts.index');
+    Route::post('ads/{ad}/posts', [ListingPostController::class, 'store'])->middleware('throttle:10,1')->name('posts.store');
+    Route::delete('ads/{ad}/posts/{post}', [ListingPostController::class, 'destroy'])->scopeBindings()->name('posts.destroy');
     Route::get('states/{country}', [DashboardAdController::class, 'states']);
     Route::get('cities/{state}', [DashboardAdController::class, 'cities']);
 });
@@ -113,6 +118,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('ads/{ad}', [AdReviewController::class, 'show'])->name('ads.show');
     Route::patch('ads/{ad}/approve', [AdReviewController::class, 'approve'])->name('ads.approve');
     Route::patch('ads/{ad}/reject', [AdReviewController::class, 'reject'])->name('ads.reject');
+
+    Route::get('posts', [ListingPostReviewController::class, 'index'])->name('posts.index');
+    Route::patch('posts/{post}', [ListingPostReviewController::class, 'update'])->name('posts.update');
 
     Route::get('orders', [OrderAdminController::class, 'index'])->name('orders.index');
     Route::get('leads', [LeadAdminController::class, 'index'])->name('leads.index');

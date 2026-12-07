@@ -53,6 +53,7 @@
                                         <x-ui.button size="sm" :href="route('checkout.show', ['product' => 'sme-listing', 'ad' => $ad->id])">Pay to publish</x-ui.button>
                                     @endif
                                     @if ($ad->status === 'published')<x-ui.button variant="ghost" size="sm" :href="$ad->url()">View live</x-ui.button>@endif
+                                    @if ($ad->status === 'published')<x-ui.button variant="ghost" size="sm" :href="route('dashboard.posts.index', $ad)">Posts</x-ui.button>@endif
                                     <x-ui.button variant="ghost" size="sm" :href="route('dashboard.ads.edit', $ad)">Edit</x-ui.button>
                                     <form method="post" action="{{ route('dashboard.ads.destroy', $ad) }}" class="relative" x-data="confirmDelete()" @submit="press($event)" @keydown.escape="disarm()" @focusout="disarm()">
                                         @csrf @method('delete')

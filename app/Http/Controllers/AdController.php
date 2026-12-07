@@ -106,6 +106,7 @@ class AdController extends Controller
             'ad' => $ad,
             'title' => $ad->title,
             'similar' => $similar,
+            'posts' => $ad->posts()->where('status', 'published')->latest('published_at')->take(6)->get(),
             'previous' => (clone $sameType)->where('id', '<', $ad->id)->orderByDesc('id')->with(['country', 'state', 'city'])->first(),
             'next' => (clone $sameType)->where('id', '>', $ad->id)->orderBy('id')->with(['country', 'state', 'city'])->first(),
             'isFavorite' => auth()->check() && auth()->user()->favorites()->whereKey($ad->id)->exists(),

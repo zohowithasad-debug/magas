@@ -67,6 +67,7 @@ class AdController extends Controller
     {
         $this->authorizeOwner($ad);
         $this->deleteUploadedImage($ad);
+        $ad->posts->each->deleteImage();
         $ad->delete();
 
         return back()->with('status', 'Listing deleted.');

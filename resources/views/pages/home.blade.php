@@ -216,6 +216,29 @@
         <p class="mt-6 text-center"><a href="{{ url('solutions') }}" x-bind:href="@js($viewMore)[tab]" class="btn btn-secondary btn-sm">View more</a></p>
     </section>
 
+    @if ($activity->isNotEmpty())
+        <section id="activity" data-reveal class="{{ $sectionGap }} {{ $outlined }}">
+            <x-ui.section-header title="Latest activity" />
+            <ul class="flex snap-x gap-4 relative overflow-x-auto pb-2 [scrollbar-width:thin]" tabindex="0" aria-label="Latest posts and reels">
+                @foreach ($activity as $post)
+                    <li class="w-64 shrink-0 snap-start">
+                        <a href="{{ $post->ad->url() }}#updates" class="flex h-full flex-col overflow-hidden rounded-panel border border-ink-200 bg-paper-raised transition-[transform,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:shadow-stamp active:scale-[0.99]">
+                            <span class="relative flex aspect-video items-center justify-center bg-ink-900 text-white">
+                                @if ($post->coverUrl())<img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">@endif
+                                @if ($post->video_url)<span class="relative flex size-11 items-center justify-center rounded-full bg-black/60"><x-ui.icon name="play" class="size-5" /><span class="sr-only">Video</span></span>@endif
+                            </span>
+                            <span class="flex flex-1 flex-col p-3">
+                                <span class="truncate font-display text-sm font-semibold text-brand-700">{{ $post->ad->title }}</span>
+                                <span class="mt-1 line-clamp-2 break-words text-sm text-ink-700">{{ $post->body }}</span>
+                                <span class="mt-auto pt-2 text-xs text-ink-500">{{ $post->published_at->diffForHumans() }}</span>
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     {{-- 5. Latest in SMEs (dark band, carousel with arrows beside the cards) --}}
     <section id="latest" class="{{ $sectionGap }} band-dark rounded-panel p-6 text-white sm:p-8" data-reveal
              x-data="{ atStart: true, atEnd: false, sync() { const r = this.$refs.row; this.atStart = r.scrollLeft <= 4; this.atEnd = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4 }, init() { this.$nextTick(() => this.sync()) } }">

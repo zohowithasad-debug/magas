@@ -17,6 +17,7 @@
         $groups['Admin'] = [
             ['Review listings', 'shield', route('admin.ads.index'), request()->routeIs('admin.ads.*'), null],
             ['Orders', 'card', route('admin.orders.index'), request()->routeIs('admin.orders.*'), null],
+            ['Posts and reels', 'play', route('admin.posts.index'), request()->routeIs('admin.posts.*'), null],
             ['All enquiries', 'mail', route('admin.leads.index'), request()->routeIs('admin.leads.*'), null],
         ];
     }

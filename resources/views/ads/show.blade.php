@@ -81,6 +81,27 @@
                 <div class="mt-3 max-w-prose whitespace-pre-line leading-7 text-ink-800">{{ $ad->description }}</div>
             </section>
 
+            @if ($posts->isNotEmpty())
+                <section id="updates" class="panel mt-6 scroll-mt-24 p-6">
+                    <h2 class="text-display-sm">Posts and reels</h2>
+                    <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+                        @foreach ($posts as $post)
+                            <li class="min-w-0 overflow-hidden rounded-panel border border-ink-200">
+                                @if ($post->embedUrl())
+                                    <iframe src="{{ $post->embedUrl() }}" title="Video from {{ $ad->title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" class="{{ $post->youtubeId() ? 'aspect-video' : 'h-[30rem]' }} w-full"></iframe>
+                                @elseif ($post->coverUrl())
+                                    <img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="aspect-video w-full object-cover">
+                                @endif
+                                <div class="p-3 text-sm">
+                                    <p class="break-words text-ink-800">{{ $post->body }}</p>
+                                    <p class="mt-1 text-xs text-ink-500">{{ $post->published_at->diffForHumans() }}</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             <div class="mt-6 flex items-center justify-between gap-3">
                 @if ($previous)<x-ui.button variant="secondary" size="sm" :href="$previous->url()"><x-ui.icon name="chevron-left" class="size-4" />Back</x-ui.button>@else<span></span>@endif
                 @if ($next)<x-ui.button variant="secondary" size="sm" :href="$next->url()">Next<x-ui.icon name="chevron-right" class="size-4" /></x-ui.button>@endif

@@ -6,6 +6,7 @@ use App\Models\Ad;
 use App\Models\Category;
 use App\Models\Country;
 use App\Models\Industry;
+use App\Models\ListingPost;
 use App\Models\NetworkMember;
 use App\Models\Opportunity;
 use App\Models\Post;
@@ -33,6 +34,7 @@ class PageController extends Controller
 
         return view('pages.home', [
             'layout' => $layout,
+            'activity' => ListingPost::live()->with('ad.country', 'ad.state', 'ad.city')->latest('published_at')->take(8)->get(),
             'smes' => $ads('sme', 8),
             'proPremium' => $ads('pro_premium'),
             'proStandard' => $ads('pro_standard'),

@@ -184,6 +184,7 @@ class DatabaseSeeder extends Seeder
         ServicePackage::create(['name' => 'PRO Premium', 'slug' => 'pro-premium', 'tier' => 'premium', 'price' => 1499]);
 
         $this->call(AdImageSeeder::class);
+        $this->call(ListingPostSeeder::class);
         $this->call(AdRatingSeeder::class);
         $this->call(NetworkLogoSeeder::class);
     }
