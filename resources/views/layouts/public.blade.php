@@ -125,29 +125,38 @@
         {{ $slot }}
     </main>
 
+    {{-- On phones the link columns fold away, so the footer is one screen instead of four. --}}
     <footer class="band-dark border-t border-ink-700 text-ink-200">
         @php $footer = config('content.footer'); @endphp
-        <div class="page grid gap-10 py-12 md:grid-cols-5">
-            <div class="md:col-span-2">
-                <a href="{{ url('/') }}" aria-label="MAGAS home"><x-application-logo variant="white" class="h-14 w-auto" /></a>
-                <p class="mt-3 max-w-sm text-sm leading-6 text-ink-300">{{ $footer['blurb'] }} <a href="{{ url('about-us') }}" class="text-white underline">Learn more</a></p>
-                <ul class="mt-5 flex items-center gap-4" aria-label="MAGAS on social media">
+        <div class="page grid py-10 md:grid-cols-5 md:gap-10 md:py-12">
+            <div class="text-center md:col-span-2 md:text-start">
+                <a href="{{ url('/') }}" aria-label="MAGAS home" class="inline-block"><x-application-logo variant="white" class="h-14 w-auto" /></a>
+                <p class="mx-auto mt-3 max-w-sm text-sm leading-6 text-ink-300 max-md:line-clamp-3 md:mx-0">{{ $footer['blurb'] }}</p>
+                <a href="{{ url('about-us') }}" class="mt-1 inline-block py-1 text-sm text-white underline">Learn more</a>
+                <ul class="mt-4 flex items-center justify-center gap-3 md:justify-start" aria-label="MAGAS on social media">
                     @foreach (config('content.social') as [$label, $icon, $href])
-                        <li><a href="{{ $href }}" target="_blank" rel="noopener" aria-label="{{ $label }}" class="text-ink-300 hover:text-white"><x-ui.icon :name="$icon" /></a></li>
+                        <li><a href="{{ $href }}" target="_blank" rel="noopener" aria-label="{{ $label }}" class="flex size-11 items-center justify-center rounded-full bg-white/10 text-ink-200 transition-colors duration-150 hover:bg-white/20 hover:text-white md:size-9"><x-ui.icon :name="$icon" /></a></li>
                     @endforeach
                 </ul>
             </div>
             @foreach ($footer['columns'] as [$heading, $links])
-                <nav aria-label="{{ $heading }}" class="text-sm">
-                    <p class="font-semibold text-white">{{ $heading }}</p>
-                    <ul class="mt-3 space-y-2">@foreach ($links as [$label, $path])<li><a class="hover:text-white" href="{{ url($path) }}">{{ $label }}</a></li>@endforeach</ul>
+                <nav aria-label="{{ $heading }}" class="border-t border-white/10 text-sm first-of-type:max-md:mt-8 md:border-0" x-data="{ open: false }">
+                    <button type="button" class="flex min-h-14 w-full items-center justify-between gap-3 text-start font-semibold text-white md:hidden" @click="open = ! open" :aria-expanded="open">
+                        {{ $heading }}
+                        <span class="transition-transform duration-200 ease-out-strong" :class="open && 'rotate-180'"><x-ui.icon name="chevron-down" class="size-5" /></span>
+                    </button>
+                    <p class="hidden font-semibold text-white md:block">{{ $heading }}</p>
+                    <ul class="max-md:hidden max-md:pb-3 md:mt-3 md:space-y-2" :class="open && '!block'">
+                        @foreach ($links as [$label, $path])<li><a class="block py-2.5 hover:text-white md:py-0" href="{{ url($path) }}">{{ $label }}</a></li>@endforeach
+                    </ul>
                 </nav>
             @endforeach
         </div>
         <div class="border-t border-ink-700">
-            <div class="page flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-ink-400">
+            {{-- Extra space at the bottom on phones keeps the WhatsApp button off the links. --}}
+            <div class="page flex flex-col-reverse items-center gap-3 pb-24 pt-5 text-center text-xs text-ink-400 md:flex-row md:justify-between md:pb-5 md:text-start">
                 <p>&copy; 2010 - {{ date('Y') }} MAGAS International. All rights reserved.</p>
-                <ul class="flex flex-wrap gap-x-5 gap-y-1">@foreach ($footer['links'] as [$label, $path])<li><a class="hover:text-white" href="{{ url($path) }}">{{ $label }}</a></li>@endforeach</ul>
+                <ul class="grid w-full grid-cols-2 gap-x-4 md:flex md:w-auto md:flex-wrap md:gap-x-5 md:gap-y-1">@foreach ($footer['links'] as [$label, $path])<li><a class="block py-2.5 hover:text-white md:py-0" href="{{ url($path) }}">{{ $label }}</a></li>@endforeach</ul>
             </div>
         </div>
     </footer>
