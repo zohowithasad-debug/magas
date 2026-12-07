@@ -1,11 +1,11 @@
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'help' => null, 'required' => false, 'showOptional' => true])
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'help' => null, 'required' => false, 'showOptional' => true, 'asterisk' => false])
 @php
     $id = 'f-'.$name;
     $error = $errors->first($name);
     $control = 'field'.($error ? ' field-error' : '');
 @endphp
 <div>
-    <label for="{{ $id }}" class="field-label">{{ $label }}@if (! $required && $showOptional)<span class="font-normal text-ink-500"> (optional)</span>@endif</label>
+    <label for="{{ $id }}" class="field-label">{{ $label }}@if ($required && $asterisk)<span class="text-red-600" aria-hidden="true"> *</span>@endif @if (! $required && $showOptional)<span class="font-normal text-ink-500"> (optional)</span>@endif</label>
 
     @if ($type === 'textarea')
         <textarea id="{{ $id }}" name="{{ $name }}" rows="4" @required($required) {{ $attributes->merge(['class' => $control]) }}

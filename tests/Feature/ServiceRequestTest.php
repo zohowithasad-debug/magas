@@ -51,6 +51,14 @@ class ServiceRequestTest extends TestCase
         $this->assertSame(0, Lead::count());
     }
 
+    public function test_fields_the_live_form_requires_cannot_be_left_empty(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $required = ['contact_name', 'legal_name', 'address', 'email', 'city', 'pin_code', 'mobile', 'service_type', 'delivery_place', 'scope', 'budget', 'timeline', 'affiliate_code', 'signatory', 'id_proof', 'certify'];
+
+        $this->post(route('service-request.store'))->assertSessionHasErrors($required)->assertSessionDoesntHaveErrors(['facebook', 'linkedin', 'brochure']);
+    }
+
     public function test_only_an_admin_can_download_the_documents(): void
     {
         Storage::fake('local');
@@ -86,6 +94,7 @@ class ServiceRequestTest extends TestCase
             'budget' => '500',
             'timeline' => 'Two weeks',
             'signatory' => 'Test Person',
+            'affiliate_code' => 'AP100',
             'id_proof' => UploadedFile::fake()->create('id.pdf', 100, 'application/pdf'),
             'certify' => '1',
         ], $overrides);
