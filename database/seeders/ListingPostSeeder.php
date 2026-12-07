@@ -9,11 +9,16 @@ use Illuminate\Database\Seeder;
 /** Sample updates so the demo home page shows what "Latest activity" looks like. */
 class ListingPostSeeder extends Seeder
 {
+    /** Public YouTube Shorts used as placeholders: [video id, caption crediting the channel]. */
     private const SAMPLES = [
-        'New this week: we are now taking bookings for next month.',
-        'A look at a project our team finished recently.',
-        'Open for enquiries across the UAE and India. Send us your requirement.',
-        'We have added a new service. Ask us for details.',
+        ['HvO6ZOtf4Vs', 'Three marketing tips for small businesses. Video: SiteGround.'],
+        ['PbWV0cKJibM', 'Content idea: show what happens behind the scenes. Video: Carlos Gil.'],
+        ['q-f_3Yf6LJQ', 'Handling small business taxes. Video: ADP.'],
+        ['XfxHtu6ZtfM', 'Digital marketing ideas for small businesses. Video: Digital Resource.'],
+        ['D9JPE1h8kPQ', 'A tip for new business owners. Video: Joe Amato.'],
+        ['CznAOV9LuQk', 'One tip for growing a small business. Video: John Assaraf.'],
+        ['MaglHbD772o', 'Be prepared when starting a new business. Video: Side Hustle Professional.'],
+        ['IgEopyRyckg', 'Digital marketing basics for beginners. Video: Skillfloor.'],
     ];
 
     public function run(): void
@@ -22,10 +27,11 @@ class ListingPostSeeder extends Seeder
             return;
         }
 
-        $ads = Ad::published()->whereIn('type', ['sme', 'pro_premium', 'pro_standard'])->whereNotNull('image')->latest('updated_at')->take(count(self::SAMPLES))->get();
+        $ads = Ad::published()->whereIn('type', ['sme', 'pro_premium', 'pro_standard'])->latest('updated_at')->take(count(self::SAMPLES))->get();
 
         foreach ($ads->values() as $i => $ad) {
-            ListingPost::create(['ad_id' => $ad->id, 'body' => self::SAMPLES[$i], 'image' => $ad->image, 'status' => 'published', 'published_at' => now()->subHours($i * 7 + 2)]);
+            [$videoId, $caption] = self::SAMPLES[$i];
+            ListingPost::create(['ad_id' => $ad->id, 'body' => $caption, 'video_url' => "https://www.youtube.com/shorts/{$videoId}", 'status' => 'published', 'published_at' => now()->subHours($i * 5 + 2)]);
         }
     }
 }

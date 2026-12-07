@@ -41,6 +41,12 @@ class ListingPost extends Model
         return preg_match(self::YOUTUBE_PATTERN, (string) $this->video_url, $match) ? $match[1] : null;
     }
 
+    /** Shorts and reels are tall, so they get a 9:16 frame. */
+    public function isVertical(): bool
+    {
+        return str_contains((string) $this->video_url, '/shorts/') || preg_match(self::INSTAGRAM_PATTERN, (string) $this->video_url) === 1;
+    }
+
     /** Address for the embedded player. Built from the id only, never from the raw link. */
     public function embedUrl(): ?string
     {

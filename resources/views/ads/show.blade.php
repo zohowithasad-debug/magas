@@ -88,7 +88,7 @@
                         @foreach ($posts as $post)
                             <li class="min-w-0 overflow-hidden rounded-panel border border-ink-200">
                                 @if ($post->embedUrl())
-                                    <iframe src="{{ $post->embedUrl() }}" title="Video from {{ $ad->title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" class="{{ $post->youtubeId() ? 'aspect-video' : 'h-[30rem]' }} w-full"></iframe>
+                                    <iframe src="{{ $post->embedUrl() }}" title="Video from {{ $ad->title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" class="{{ $post->youtubeId() ? ($post->isVertical() ? 'aspect-[9/16]' : 'aspect-video') : 'h-[30rem]' }} w-full"></iframe>
                                 @elseif ($post->coverUrl())
                                     <img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="aspect-video w-full object-cover">
                                 @endif
