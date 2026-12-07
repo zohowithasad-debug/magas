@@ -1,4 +1,5 @@
 {
+    "service_types": ["Accounting and Book Keeping", "Actor", "Administration", "Advertising and Marketing", "Analyst", "Animation & VFX", "Architect", "Archivists & Curator", "Artist", "Auditing & Assurance", "Author & Writer", "Broker", "Cartographers and Surveyor", "Company Secretary", "Consultant", "Content Writer", "Conversational AI", "Corporate Services", "Dancers & Choreographer", "Designer", "Developer", "Document Controller", "Economist", "Engineer", "Environmental Scientist", "Finance & Accounts", "Governmental", "Healthcare", "Human Resource", "Interior Decorator", "IT Specialist", "Lawyer", "Legal", "Medical Practitioner", "Mergers & Acquisitions", "Musicians, Singers & Composers", "Others", "Pharmaceutical", "Pharmacist", "Photographer", "Physio Therapists", "Public Relation Officer", "Quality Analyst", "Recruiter", "Repairs & Maintenance", "Research", "Sales and Marketing", "Software as a Service (SaaS)", "Tax Expert", "Teacher", "Therapist", "Trainer", "Translation", "Translators & Interpreters", "Travel Agent", "Visual Artists", "Web & Multimedia", "Whitelabel Suppliers"],
     "faq": [
         {
             "q": "What is MAGAS? What does it stand for?",
@@ -891,7 +892,7 @@
             ],
             [
                 "Request a service",
-                "contact-us?service=Service+request"
+                "request-a-service"
             ]
         ]
     },

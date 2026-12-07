@@ -39,6 +39,7 @@
     @case('chevron-right') <path d="M9 5l7 7-7 7"/> @break
     @case('chevron-down') <path d="M6 9l6 6 6-6"/> @break
     @case('arrow-right') <path d="M5 12h14M13 6l6 6-6 6"/> @break
+    @case('upload') <path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/> @break
     @case('send') <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/> @break
     @case('linkedin') <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5c0-1.5 1-2.5 2.5-2.5S17 12 17 13.5V17"/> @break
     @case('x') <path d="M5 4l14 16M19 4L5 20"/> @break

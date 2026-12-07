@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && printf 'display_errors=Off\nlog_errors=On\nerror_log=/dev/stderr\nmemory_limit=256M\n' > "$PHP_INI_DIR/conf.d/zz-app.ini"
+    && printf 'display_errors=Off\nlog_errors=On\nerror_log=/dev/stderr\nmemory_limit=256M\nupload_max_filesize=6M\npost_max_size=14M\n' > "$PHP_INI_DIR/conf.d/zz-app.ini"
 
 WORKDIR /var/www
 COPY composer.json composer.lock ./

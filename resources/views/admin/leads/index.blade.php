@@ -24,6 +24,18 @@
                         </form>
                     </div>
                     <p class="mt-3 max-w-prose whitespace-pre-line">{{ $l->message }}</p>
+                    @if ($l->details)
+                        <dl class="mt-3 grid gap-x-6 gap-y-2 border-t border-ink-200 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach ($l->details['answers'] ?? [] as $label => $value)
+                                <div class="min-w-0"><dt class="text-xs text-ink-500">{{ $label }}</dt><dd class="break-words">{{ $value }}</dd></div>
+                            @endforeach
+                        </dl>
+                        <p class="mt-3 flex flex-wrap gap-4">
+                            @foreach (['id_proof' => 'ID proof', 'brochure' => 'CV / brochure'] as $file => $label)
+                                @isset($l->details['files'][$file])<a class="font-semibold text-brand-700 underline" href="{{ route('admin.leads.file', [$l, $file]) }}">Download {{ $label }}</a>@endisset
+                            @endforeach
+                        </p>
+                    @endif
                 </div>
             @empty
                 <x-ui.empty-state title="No enquiries here" />

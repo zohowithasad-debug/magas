@@ -22,6 +22,7 @@ use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServicePackageController;
+use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TestGatewayController;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +72,11 @@ Route::get('/blog/{post}', [BlogController::class, 'show']);
 Route::view('/contact-us', 'pages.contact');
 Route::post('/contact-us', [LeadController::class, 'contact'])->middleware('throttle:5,1');
 Route::post('/enquiry-store', [LeadController::class, 'enquiry'])->middleware('throttle:5,1');
+// Signed-in only, as on the live site: the form collects ID documents.
+Route::middleware('auth')->group(function () {
+    Route::get('/request-a-service', [ServiceRequestController::class, 'create'])->name('service-request.create');
+    Route::post('/request-a-service', [ServiceRequestController::class, 'store'])->middleware('throttle:5,1')->name('service-request.store');
+});
 Route::get('/sitemap.xml', SitemapController::class);
 
 Route::get('/auth/google', [GoogleController::class, 'redirect']);
@@ -110,6 +116,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('orders', [OrderAdminController::class, 'index'])->name('orders.index');
     Route::get('leads', [LeadAdminController::class, 'index'])->name('leads.index');
+    Route::get('leads/{lead}/files/{file}', [LeadAdminController::class, 'file'])->whereIn('file', ['id_proof', 'brochure'])->name('leads.file');
     Route::get('leads-export', [LeadAdminController::class, 'export'])->name('leads.export');
     Route::patch('leads/{lead}/toggle', [LeadAdminController::class, 'toggle'])->name('leads.toggle');
 });

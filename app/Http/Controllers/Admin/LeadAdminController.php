@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeadAdminController extends Controller
 {
@@ -26,16 +28,25 @@ class LeadAdminController extends Controller
         return back();
     }
 
+    public function file(Lead $lead, string $file): StreamedResponse
+    {
+        $path = $lead->details['files'][$file] ?? null;
+        abort_unless($path && Storage::exists($path), 404);
+
+        return Storage::download($path, "lead-{$lead->id}-{$file}.".pathinfo($path, PATHINFO_EXTENSION));
+    }
+
     public function export(Request $request)
     {
         $rows = $this->query($request)->with('leadable')->latest();
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Date', 'Name', 'Email', 'Phone', 'Source', 'About', 'Message', 'Handled']);
+            fputcsv($out, ['Date', 'Name', 'Email', 'Phone', 'Source', 'About', 'Message', 'Handled', 'Details']);
             $rows->lazy()->each(fn (Lead $l) => fputcsv($out, array_map($this->safe(...), [
                 $l->created_at->toDateTimeString(), $l->name, $l->email, $l->phone, $l->source,
                 $l->leadable?->title ?? '', $l->message, $l->handled_at ? 'yes' : 'no',
+                collect($l->details['answers'] ?? [])->map(fn ($value, $label) => "$label: $value")->implode('; '),
             ])));
             fclose($out);
         }, 'leads-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);

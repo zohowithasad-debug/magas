@@ -22,7 +22,7 @@
         @empty
             <x-ui.empty-state title="No service packages yet" class="sm:col-span-2 lg:col-span-3" />
         @endforelse
-        <x-ui.fill-tile :count="$packages->count()" title="Need something custom?" text="Tell us what you need and we will connect you with a provider." :href="url('contact-us?service=Service+package')" button="Request a service" icon="briefcase" />
+        <x-ui.fill-tile :count="$packages->count()" title="Need something custom?" text="Tell us what you need and we will connect you with a provider." :href="route('service-request.create')" button="Request a service" icon="briefcase" />
     </div>
     <div class="mt-8">{{ $packages->links() }}</div>
 </x-public-layout>

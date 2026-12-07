@@ -32,7 +32,7 @@
                 <a href="mailto:{{ $contact['email'] }}" class="flex items-center gap-1.5 hover:text-white"><x-ui.icon name="mail" class="size-4" />{{ $contact['email'] }}</a>
             </div>
             <div class="flex items-center gap-4">
-                <a href="{{ url('contact-us?service=Service+request') }}" class="rounded-control bg-white px-2.5 py-1 text-xs font-semibold text-ink-900 hover:bg-ink-100">Request a service</a>
+                <a href="{{ route('service-request.create') }}" class="rounded-control bg-white px-2.5 py-1 text-xs font-semibold text-ink-900 hover:bg-ink-100">Request a service</a>
                 <ul class="hidden items-center gap-3 sm:flex" aria-label="MAGAS on social media">
                     @foreach (config('content.social') as [$label, $icon, $href])
                         <li><a href="{{ $href }}" target="_blank" rel="noopener" aria-label="{{ $label }}" class="hover:text-white"><x-ui.icon :name="$icon" class="size-[18px]" /></a></li>
