@@ -94,7 +94,7 @@ Alpine.data('removable', (url) => ({
 /** Two-step delete: the first press arms the button for a few seconds, the second confirms. No blocking dialog. */
 Alpine.data('reelViewer', (enquiryUrl) => ({
     items: [], ownCount: 0, index: 0, asking: false, sent: false, busy: false, error: '',
-    paused: false, muted: false, copied: false, frame: null, touchY: null, wheeledAt: 0,
+    paused: false, muted: matchMedia('(pointer: coarse)').matches, copied: false, started: false, stuck: false, waiting: null, swiped: false, frame: null, touchY: null, wheeledAt: 0,
     get current() { return this.items[this.index]; },
     get isYoutube() { return !! this.current?.embed?.includes('youtube'); },
     get position() {
@@ -111,11 +111,12 @@ Alpine.data('reelViewer', (enquiryUrl) => ({
         } catch (e) { window.alert('This reel could not be opened. Please try again.'); }
     },
     reset() { this.items = []; this.index = 0; this.frame = null; this.clear(); },
-    clear() { this.asking = false; this.sent = false; this.error = ''; this.paused = false; this.copied = false; },
+    clear() { this.asking = false; this.sent = false; this.error = ''; this.paused = false; this.copied = false; this.started = false; this.stuck = false; clearTimeout(this.waiting); },
     go(step) {
         const next = this.index + step;
         if (next < 0 || next >= this.items.length) return;
         this.clear();
+        this.swiped = true;
         this.index = next;
     },
     // YouTube loops the clip and hides its own controls, so ours are the only ones.
@@ -126,14 +127,20 @@ Alpine.data('reelViewer', (enquiryUrl) => ({
     },
     tell(message) { this.frame?.contentWindow?.postMessage(JSON.stringify(message), '*'); },
     command(func) { this.tell({ event: 'command', func, args: [] }); },
-    listen(frame) { this.frame = frame; this.tell({ event: 'listening' }); },
+    listen(frame) {
+        this.frame = frame;
+        this.tell({ event: 'listening' });
+        // Some phones refuse autoplay (low power mode, data saver). Then let the tap reach YouTube's own play button.
+        clearTimeout(this.waiting);
+        this.waiting = setTimeout(() => { this.stuck = this.isYoutube && ! this.started; }, 4000);
+    },
     // The player reports its real state, so the buttons stay right even if the browser blocks autoplay.
     hear(event) {
         if (event.source !== this.frame?.contentWindow || typeof event.data !== 'string') return;
         try {
             const state = JSON.parse(event.data).info?.playerState;
-            if (state === 1) this.paused = false;
-            if (state === 2 || state === -1) this.paused = true;
+            if (state === 1) { if (! this.started) this.tell({ event: 'command', func: 'unloadModule', args: ['captions'] }); this.paused = false; this.started = true; this.stuck = false; }
+            if (state === 2) this.paused = true;
         } catch (e) { /* not a player message */ }
     },
     toggle() {
