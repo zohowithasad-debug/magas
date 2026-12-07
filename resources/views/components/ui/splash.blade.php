@@ -1,4 +1,4 @@
-{{-- Splash screen: once per browser session. Without JavaScript it never appears; CSS alone takes it away, so it cannot get stuck. --}}
+{{-- Splash screen: on the first page of a visit and on every refresh, not when moving between pages. Without JavaScript it never appears; CSS alone takes it away, so it cannot get stuck. --}}
 <div id="splash" class="splash" aria-hidden="true">
     <div class="splash-glow"></div>
     <img src="{{ asset('images/magas-logo-white.png') }}" alt="" class="splash-logo">
@@ -9,7 +9,8 @@
     (function () {
         var splash = document.getElementById('splash');
         try {
-            if (sessionStorage.getItem('magas-splash')) { splash.remove(); return; }
+            var entry = performance.getEntriesByType('navigation')[0];
+            if (sessionStorage.getItem('magas-splash') && (! entry || entry.type !== 'reload')) { splash.remove(); return; }
             sessionStorage.setItem('magas-splash', '1');
         } catch (e) { splash.remove(); return; }
         splash.classList.add('splash-on');
