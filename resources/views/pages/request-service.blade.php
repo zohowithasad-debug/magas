@@ -31,7 +31,7 @@
                 <div class="sm:col-span-2"><x-ui.field name="scope" label="Scope of work" type="textarea" :required="true" :asterisk="true" maxlength="3000" /></div>
                 <x-ui.field name="budget" label="Budget (USD $)" type="number" min="1" step="any" inputmode="decimal" :required="true" :asterisk="true" />
                 <x-ui.field name="timeline" label="Timeline of delivery" :required="true" :asterisk="true" maxlength="190" />
-                <x-ui.field name="affiliate_code" label="Affiliate code" :required="true" :asterisk="true" maxlength="60" />
+                <x-ui.field name="affiliate_code" label="Affiliate code" help="Mandatory if you are an Elite user." maxlength="60" />
                 <x-ui.field name="signatory" label="Authorised signatory / name" :required="true" :asterisk="true" maxlength="120" />
                 <x-ui.field name="facebook" label="Facebook link" type="url" placeholder="https://facebook.com/yourpage" />
                 <x-ui.field name="linkedin" label="LinkedIn link" type="url" placeholder="https://linkedin.com/company/yourname" />

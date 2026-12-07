@@ -29,7 +29,7 @@ class ServiceRequestRequest extends FormRequest
             'scope' => 'required|string|max:3000',
             'budget' => 'required|numeric|min:1|max:999999999',
             'timeline' => 'required|string|max:190',
-            'affiliate_code' => 'required|string|max:60',
+            'affiliate_code' => 'nullable|string|max:60',
             'signatory' => 'required|string|max:120',
             'facebook' => 'nullable|url:http,https|max:255',
             'linkedin' => 'nullable|url:http,https|max:255',

@@ -40,7 +40,7 @@ class ServiceRequestController extends Controller
                     'Budget (USD)' => $data['budget'],
                     'Timeline of delivery' => $data['timeline'],
                     'Authorised signatory' => $data['signatory'],
-                    'Affiliate code' => $data['affiliate_code'],
+                    'Affiliate code' => $data['affiliate_code'] ?? null,
                     'Facebook' => $data['facebook'] ?? null,
                     'LinkedIn' => $data['linkedin'] ?? null,
                 ]),
