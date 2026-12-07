@@ -23,6 +23,7 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReelController;
 use App\Http\Controllers\ServicePackageController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\SitemapController;
@@ -79,6 +80,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/request-a-service', [ServiceRequestController::class, 'create'])->name('service-request.create');
     Route::post('/request-a-service', [ServiceRequestController::class, 'store'])->middleware('throttle:5,1')->name('service-request.store');
 });
+Route::get('/reels/{post}', ReelController::class)->name('reels.show');
 Route::get('/sitemap.xml', SitemapController::class);
 
 Route::get('/auth/google', [GoogleController::class, 'redirect']);

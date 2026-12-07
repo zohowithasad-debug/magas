@@ -222,7 +222,7 @@
             <ul class="flex snap-x gap-4 relative overflow-x-auto pb-2 [scrollbar-width:thin]" tabindex="0" aria-label="Latest posts and reels">
                 @foreach ($activity as $post)
                     <li class="{{ $post->isVertical() ? 'w-52' : 'w-64' }} shrink-0 snap-start">
-                        <a href="{{ $post->ad->url() }}#updates" class="flex h-full flex-col overflow-hidden rounded-panel border border-ink-200 bg-paper-raised transition-[transform,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:shadow-stamp active:scale-[0.99]">
+                        <a href="{{ $post->ad->url() }}#updates" @click="if (! $event.metaKey && ! $event.ctrlKey && ! $event.shiftKey) { $event.preventDefault(); $dispatch('open-reel', @js(route('reels.show', $post))) }" x-data class="flex h-full flex-col overflow-hidden rounded-panel border border-ink-200 bg-paper-raised transition-[transform,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:shadow-stamp active:scale-[0.99]">
                             <span class="relative flex {{ $post->isVertical() ? 'aspect-[9/16]' : 'aspect-video' }} items-center justify-center bg-ink-900 text-white">
                                 @if ($post->coverUrl())<img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">@endif
                                 @if ($post->video_url)<span class="relative flex size-11 items-center justify-center rounded-full bg-black/60"><x-ui.icon name="play" class="size-5" /><span class="sr-only">Video</span></span>@endif
@@ -237,6 +237,7 @@
                 @endforeach
             </ul>
         </section>
+        <x-ui.reel-viewer />
     @endif
 
     {{-- 5. Latest in SMEs (dark band, carousel with arrows beside the cards) --}}

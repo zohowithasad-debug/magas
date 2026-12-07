@@ -27,10 +27,16 @@ class ListingPostSeeder extends Seeder
             return;
         }
 
-        $ads = Ad::published()->whereIn('type', ['sme', 'pro_premium', 'pro_standard'])->latest('updated_at')->take(count(self::SAMPLES))->get();
+        $ads = Ad::published()->whereIn('type', ['sme', 'pro_premium', 'pro_standard'])->latest('updated_at')->take(4)->get();
 
-        foreach ($ads->values() as $i => $ad) {
-            [$videoId, $caption] = self::SAMPLES[$i];
+        // The first two listings get three reels each, so the viewer has something to page through.
+        $owners = [0, 1, 0, 1, 0, 1, 2, 3];
+
+        foreach (self::SAMPLES as $i => [$videoId, $caption]) {
+            $ad = $ads->get($owners[$i]) ?? $ads->first();
+            if (! $ad) {
+                return;
+            }
             ListingPost::create(['ad_id' => $ad->id, 'body' => $caption, 'video_url' => "https://www.youtube.com/shorts/{$videoId}", 'status' => 'published', 'published_at' => now()->subHours($i * 5 + 2)]);
         }
     }

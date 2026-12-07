@@ -62,6 +62,10 @@ class LeadController extends Controller
             }
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Your enquiry has been sent.']);
+        }
+
         return back()->with('status', ($data['source'] ?? 'enquiry') === 'report' ? 'Thanks. We will review this listing.' : 'Your enquiry has been sent.');
     }
 }

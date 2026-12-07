@@ -92,6 +92,97 @@ Alpine.data('removable', (url) => ({
 }));
 
 /** Two-step delete: the first press arms the button for a few seconds, the second confirms. No blocking dialog. */
+Alpine.data('reelViewer', (enquiryUrl) => ({
+    items: [], ownCount: 0, index: 0, asking: false, sent: false, busy: false, error: '',
+    paused: false, muted: false, copied: false, frame: null, touchY: null, wheeledAt: 0,
+    get current() { return this.items[this.index]; },
+    get isYoutube() { return !! this.current?.embed?.includes('youtube'); },
+    get position() {
+        return this.index < this.ownCount ? `${this.index + 1} of ${this.ownCount} from this advertiser` : 'More from other advertisers';
+    },
+    async load(url) {
+        try {
+            const res = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (! res.ok) throw new Error();
+            const data = await res.json();
+            this.reset();
+            this.items = data.items; this.ownCount = data.ownCount;
+            this.$root.showModal();
+        } catch (e) { window.alert('This reel could not be opened. Please try again.'); }
+    },
+    reset() { this.items = []; this.index = 0; this.frame = null; this.clear(); },
+    clear() { this.asking = false; this.sent = false; this.error = ''; this.paused = false; this.copied = false; },
+    go(step) {
+        const next = this.index + step;
+        if (next < 0 || next >= this.items.length) return;
+        this.clear();
+        this.index = next;
+    },
+    // YouTube loops the clip and hides its own controls, so ours are the only ones.
+    source(reel) {
+        if (! reel.embed.includes('youtube')) return reel.embed;
+        const id = reel.embed.split('/').pop();
+        return `${reel.embed}?autoplay=1&controls=0&rel=0&playsinline=1&loop=1&playlist=${id}&enablejsapi=1${this.muted ? '&mute=1' : ''}`;
+    },
+    tell(message) { this.frame?.contentWindow?.postMessage(JSON.stringify(message), '*'); },
+    command(func) { this.tell({ event: 'command', func, args: [] }); },
+    listen(frame) { this.frame = frame; this.tell({ event: 'listening' }); },
+    // The player reports its real state, so the buttons stay right even if the browser blocks autoplay.
+    hear(event) {
+        if (event.source !== this.frame?.contentWindow || typeof event.data !== 'string') return;
+        try {
+            const state = JSON.parse(event.data).info?.playerState;
+            if (state === 1) this.paused = false;
+            if (state === 2 || state === -1) this.paused = true;
+        } catch (e) { /* not a player message */ }
+    },
+    toggle() {
+        if (this.asking || this.sent) { this.asking = false; this.sent = false; return; }
+        if (! this.isYoutube) return;
+        this.command(this.paused ? 'playVideo' : 'pauseVideo');
+        this.paused = ! this.paused;
+    },
+    toggleSound() { this.muted = ! this.muted; this.command(this.muted ? 'mute' : 'unMute'); },
+    swipe(event) {
+        const moved = this.touchY === null ? 0 : this.touchY - event.changedTouches[0].clientY;
+        this.touchY = null;
+        if (Math.abs(moved) < 50) return;
+        event.preventDefault();
+        this.go(moved > 0 ? 1 : -1);
+    },
+    // One reel per scroll gesture, however many events a trackpad sends.
+    wheel(event) {
+        const now = Date.now();
+        const quiet = now - this.wheeledAt > 250;
+        this.wheeledAt = now;
+        if (quiet && Math.abs(event.deltaY) > 5) this.go(event.deltaY > 0 ? 1 : -1);
+    },
+    key(event) {
+        if (['INPUT', 'TEXTAREA'].includes(event.target.tagName)) return;
+        if (['ArrowDown', 'ArrowRight'].includes(event.key)) { event.preventDefault(); this.go(1); }
+        else if (['ArrowUp', 'ArrowLeft'].includes(event.key)) { event.preventDefault(); this.go(-1); }
+        else if (event.key === 'k') this.toggle();
+        else if (event.key === 'm' && this.isYoutube) this.toggleSound();
+    },
+    async share() {
+        const link = this.current.url;
+        try {
+            if (navigator.share) await navigator.share({ title: this.current.name, url: link });
+            else { await navigator.clipboard.writeText(link); this.copied = true; }
+        } catch (e) { /* the visitor closed the share sheet */ }
+    },
+    async send() {
+        this.busy = true; this.error = '';
+        try {
+            const res = await fetch(enquiryUrl, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(this.$refs.form) });
+            if (res.ok) { this.sent = true; this.asking = false; }
+            else if (res.status === 422) { this.error = Object.values((await res.json()).errors)[0][0]; }
+            else { this.error = res.status === 429 ? 'Please wait a minute and send it again.' : 'Something went wrong. Please try again.'; }
+        } catch (e) { this.error = 'We could not send it. Check your connection.'; }
+        this.busy = false;
+    },
+}));
+
 Alpine.data('confirmDelete', () => ({
     armed: false, timer: null,
     press(event) {

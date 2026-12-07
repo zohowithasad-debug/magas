@@ -54,6 +54,25 @@ class ListingPostTest extends TestCase
         $this->assertSame(1, ListingPost::count());
     }
 
+    public function test_the_viewer_plays_the_owners_reels_first_then_others(): void
+    {
+        $owner = User::factory()->create();
+        $first = $this->listing($owner);
+        $second = $this->listing($owner);
+        $stranger = $this->listing(User::factory()->create());
+        $clicked = ListingPost::factory()->published()->for($first)->create(['published_at' => now()->subDays(3)]);
+        $sameOwner = ListingPost::factory()->published()->for($second)->create(['published_at' => now()->subDays(2)]);
+        $other = ListingPost::factory()->published()->for($stranger)->create();
+        $unapproved = ListingPost::factory()->for($first)->create();
+
+        $response = $this->getJson(route('reels.show', $clicked))->assertOk()->assertJsonPath('ownCount', 2);
+
+        $this->assertSame([$clicked->id, $sameOwner->id, $other->id], array_column($response->json('items'), 'id'));
+        $this->getJson(route('reels.show', $unapproved))->assertNotFound();
+        $this->postJson('/enquiry-store', ['type' => 'ad', 'id' => $first->id, 'name' => 'Sam', 'email' => 'sam@example.com', 'message' => 'Hi'])->assertOk();
+        $this->assertSame(1, $first->leads()->count());
+    }
+
     public function test_links_from_other_sites_are_rejected(): void
     {
         $owner = User::factory()->create();
