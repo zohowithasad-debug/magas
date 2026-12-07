@@ -1,8 +1,8 @@
 <x-public-layout title="Request a service" description="Tell MAGAS what you need. Complete the Know Your Client form to start a service request.">
+    <div class="mx-auto max-w-4xl">
     <x-ui.breadcrumb :items="[['Home', url('/')], ['Request a service', null]]" />
     <x-ui.page-heading title="Know your client (KYC)" lead="Basic information requirements. We need this as part of the engagement process for new leads." icon="briefcase" />
 
-    <div class="mx-auto max-w-4xl">
         <x-flash />
 
         <form method="post" action="{{ route('service-request.store') }}" enctype="multipart/form-data" class="panel p-5 sm:p-8"
@@ -11,7 +11,7 @@
             <p class="mb-6 text-sm text-ink-600">Fields are required unless marked optional.</p>
 
             <fieldset class="grid gap-5 sm:grid-cols-2">
-                <legend class="mb-4 text-display-sm">Your details</legend>
+                <legend class="float-left mb-1 flex w-full items-center gap-3 text-display-sm sm:col-span-2"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-white" aria-hidden="true">1</span>Your details</legend>
                 <x-ui.field name="contact_name" label="Name of the contact person" :value="auth()->user()->name" :required="true" autocomplete="name" maxlength="120" />
                 <x-ui.field name="legal_name" label="Legal name of entity" :required="true" autocomplete="organization" maxlength="190" />
                 <div class="sm:col-span-2"><x-ui.field name="address" label="Company full address" type="textarea" :required="true" autocomplete="street-address" maxlength="1000" rows="3" /></div>
@@ -22,7 +22,7 @@
             </fieldset>
 
             <fieldset class="mt-8 grid gap-5 border-t border-ink-200 pt-6 sm:grid-cols-2">
-                <legend class="float-left mb-1 text-display-sm sm:col-span-2">The service you need</legend>
+                <legend class="float-left mb-1 flex w-full items-center gap-3 text-display-sm sm:col-span-2"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-white" aria-hidden="true">2</span>The service you need</legend>
                 <x-ui.field name="service_type" label="Service type" type="select" :required="true">
                     <option value="">Choose a service type</option>
                     @foreach ($serviceTypes as $type)<option @selected(old('service_type') === $type)>{{ $type }}</option>@endforeach
@@ -38,7 +38,7 @@
             </fieldset>
 
             <fieldset class="mt-8 grid gap-5 border-t border-ink-200 pt-6 sm:grid-cols-2">
-                <legend class="float-left text-display-sm sm:col-span-2">Documents</legend>
+                <legend class="float-left mb-1 flex w-full items-center gap-3 text-display-sm sm:col-span-2"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-white" aria-hidden="true">3</span>Documents</legend>
                 @foreach ([['id_proof', 'Upload ID proof', true], ['brochure', 'CV / brochure', false]] as [$field, $label, $required])
                     <div class="min-w-0" x-data="{ file: '', over: false }" @files-cleared.window="file = ''">
                         <label for="f-{{ $field }}" class="field-label">{{ $label }}@unless ($required)<span class="font-normal text-ink-500"> (optional)</span>@endunless</label>
