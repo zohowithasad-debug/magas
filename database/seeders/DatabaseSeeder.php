@@ -23,6 +23,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Fixed seed: every install (local and demo server) gets the same sample content.
+        fake()->seed(2026);
+
         // Dummy regular user for manual testing. Credentials come from .env (TEST_USER_EMAIL / TEST_USER_PASSWORD).
         User::factory()->create([
             'name' => 'Test User',
@@ -70,15 +73,15 @@ class DatabaseSeeder extends Seeder
         $categoryIds = Category::pluck('id');
 
         foreach (range(1, 90) as $i) {
-            $city = $cities->random();
+            $city = fake()->randomElement($cities->all());
             $type = fake()->randomElement(['sme', 'sme', 'classified', 'job', 'pro_standard', 'pro_premium']);
             $title = $type === 'job'
                 ? 'Wanted '.fake()->jobTitle()
                 : (in_array($type, ['sme', 'pro_standard', 'pro_premium']) ? fake()->company() : fake()->sentence(5));
             Ad::create([
                 'type' => $type,
-                'category_id' => $categoryIds->random(),
-                'industry_id' => $industryIds->random(),
+                'category_id' => fake()->randomElement($categoryIds->all()),
+                'industry_id' => fake()->randomElement($industryIds->all()),
                 'country_id' => $city->state->country_id,
                 'state_id' => $city->state_id,
                 'city_id' => $city->id,
@@ -97,13 +100,13 @@ class DatabaseSeeder extends Seeder
         foreach (range(1, 8) as $i) {
             $title = fake()->sentence(6);
             Opportunity::create([
-                'category_id' => $categoryIds->random(),
-                'country_id' => Country::inRandomOrder()->value('id'),
+                'category_id' => fake()->randomElement($categoryIds->all()),
+                'country_id' => fake()->randomElement(Country::orderBy('id')->pluck('id')->all()),
                 'title' => $title,
                 'slug' => Str::slug($title)."-$i",
                 'summary' => fake()->sentence(18),
                 'body' => fake()->paragraphs(4, true),
-                'industry_id' => $industryIds->random(),
+                'industry_id' => fake()->randomElement($industryIds->all()),
                 'views' => fake()->numberBetween(100, 1500),
                 'investment_min' => fake()->numberBetween(10, 90) * 1000,
                 'investment_max' => fake()->numberBetween(100, 900) * 1000,
@@ -124,11 +127,11 @@ class DatabaseSeeder extends Seeder
 
         foreach (range(1, 6) as $i) {
             $title = fake()->sentence(6);
-            $city = $cities->random();
+            $city = fake()->randomElement($cities->all());
             Post::create([
                 'kind' => 'whitepaper', 'title' => $title, 'slug' => Str::slug($title)."-wp$i",
                 'excerpt' => fake()->sentence(20), 'body' => fake()->paragraphs(5, true),
-                'category_id' => $categoryIds->random(), 'city_id' => $city->id,
+                'category_id' => fake()->randomElement($categoryIds->all()), 'city_id' => $city->id,
                 'views' => fake()->numberBetween(300, 1800), 'published_at' => now()->subDays($i),
             ]);
         }
