@@ -6,7 +6,7 @@ use App\Models\Ad;
 use App\Models\ListingPost;
 use Illuminate\Database\Seeder;
 
-/** Sample updates (reels, a video, a service media post and a promo) so the demo shows what "Latest activity" looks like. */
+/** Sample updates (videos, images and articles) so the demo shows what "Latest activity" looks like. */
 class ListingPostSeeder extends Seeder
 {
     /** Public YouTube Shorts used as placeholders: [video id, caption crediting the channel]. */
@@ -37,19 +37,19 @@ class ListingPostSeeder extends Seeder
             if (! $ad) {
                 return;
             }
-            ListingPost::create(['ad_id' => $ad->id, 'type' => 'reel', 'body' => $caption, 'video_url' => "https://www.youtube.com/shorts/{$videoId}", 'status' => 'published', 'published_at' => now()->subHours($i * 5 + 2)]);
+            ListingPost::create(['ad_id' => $ad->id, 'type' => 'video', 'title' => $caption, 'video_url' => "https://www.youtube.com/shorts/{$videoId}", 'status' => 'published', 'published_at' => now()->subHours($i * 5 + 2)]);
         }
 
         // The other kinds of post, for the first two listings.
         $others = [
-            [0, 'video', 'Watch: how we handle a customer project from brief to delivery.', null, 'https://www.youtube.com/watch?v=HvO6ZOtf4Vs', 7],
-            [1, 'post', 'Service update: our team now covers weekend support for all clients.', null, null, 11],
-            [0, 'promo', 'Offer this month: free consultation for new business enquiries.', 'images/demo/sme-3.svg', null, 16],
-            [1, 'promo', 'Launch offer: 10% off your first service package.', 'images/demo/sme-4.svg', null, 21],
+            [0, 'article', 'How we handle a customer project from brief to delivery', "We start with a short call to understand the goal, agree the scope and fix a delivery date.\n\nOur team then shares a plan, delivers in stages and reviews each stage with the client before moving on. After handover we stay available for support for 30 days.", null, 7],
+            [1, 'article', 'Weekend support is now available', 'Our team now covers weekend support for all clients. Message us any time and we will reply the same day.', null, 11],
+            [0, 'image', 'Free consultation for new business enquiries this month', null, 'images/demo/sme-3.svg', 16],
+            [1, 'image', 'Launch offer: 10% off your first service package', null, 'images/demo/sme-4.svg', 21],
         ];
-        foreach ($others as [$owner, $type, $body, $image, $url, $hours]) {
+        foreach ($others as [$owner, $type, $title, $body, $image, $hours]) {
             if ($ad = $ads->get($owner) ?? $ads->first()) {
-                ListingPost::create(['ad_id' => $ad->id, 'type' => $type, 'body' => $body, 'image' => $image, 'video_url' => $url, 'status' => 'published', 'published_at' => now()->subHours($hours)]);
+                ListingPost::create(['ad_id' => $ad->id, 'type' => $type, 'title' => $title, 'body' => $body, 'image' => $image, 'status' => 'published', 'published_at' => now()->subHours($hours)]);
             }
         }
     }

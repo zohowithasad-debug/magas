@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-/** An update (reel, video, service media post or promo) that an SME or PRO Premium member publishes under their listing. */
+/** A service media activity post (image, video or article) that an SME or PRO Premium member publishes under their listing. */
 class ListingPost extends Model
 {
     /** @use HasFactory<ListingPostFactory> */
@@ -20,8 +20,8 @@ class ListingPost extends Model
 
     public const INSTAGRAM_PATTERN = '~^https://(?:www\.)?instagram\.com/(?:reel|p)/([A-Za-z0-9_-]+)(?:[?/#]\S*)?$~';
 
-    /** What a member can post. Reels and videos need a link; posts and promos are text with an optional photo. */
-    public const TYPES = ['reel' => 'Reel', 'video' => 'Video', 'post' => 'Service media post', 'promo' => 'Promo'];
+    /** What a member can post, as on the original site: an image, a video (reels too) or an article. */
+    public const TYPES = ['image' => 'Image', 'video' => 'Video', 'article' => 'Article'];
 
     protected $guarded = [];
 
@@ -38,6 +38,18 @@ class ListingPost extends Model
     {
         return $query->where('status', 'published')
             ->whereHas('ad', fn (Builder $ad) => $ad->where('status', 'published')->whereIn('type', Ad::POSTING_TYPES));
+    }
+
+    /** Posts a visitor can watch full screen: images and videos. Articles are read on the listing page. */
+    public function scopeWatchable(Builder $query): Builder
+    {
+        return $query->whereIn('type', ['image', 'video']);
+    }
+
+    /** The title, or the start of the text for posts made before titles existed. */
+    public function headline(): string
+    {
+        return $this->title ?: str($this->body)->limit(150)->toString();
     }
 
     public function typeLabel(): string

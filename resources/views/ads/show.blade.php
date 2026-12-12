@@ -81,26 +81,49 @@
                 <div class="mt-3 max-w-prose whitespace-pre-line leading-7 text-ink-800">{{ $ad->description }}</div>
             </section>
 
-            @if ($posts->isNotEmpty())
-                <section id="updates" class="panel mt-6 scroll-mt-24 p-6">
-                    <h2 class="text-display-sm">Latest posts, reels and promos</h2>
-                    <ul class="mt-4 grid gap-4 sm:grid-cols-2">
-                        @foreach ($posts as $post)
-                            <li class="min-w-0 overflow-hidden rounded-panel border border-ink-200">
-                                @if ($post->embedUrl())
-                                    <iframe src="{{ $post->embedUrl() }}" title="Video from {{ $ad->title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" class="{{ $post->youtubeId() ? ($post->isVertical() ? 'aspect-[9/16]' : 'aspect-video') : 'h-[30rem]' }} w-full"></iframe>
-                                @elseif ($post->coverUrl())
-                                    <img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="aspect-video w-full object-cover">
-                                @endif
-                                <div class="p-3 text-sm">
-                                    <p class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">{{ $post->typeLabel() }}</p>
-                                    <p class="break-words text-ink-800">{{ $post->body }}</p>
-                                    <p class="mt-1 text-xs text-ink-500">{{ $post->published_at->diffForHumans() }}</p>
-                                </div>
-                            </li>
+            @if ($ad->canPost())
+                <section id="updates" class="panel mt-6 scroll-mt-24 p-6" x-data="{ tab: 'all' }">
+                    <h2 class="text-center text-display-sm">Service Media Activity</h2>
+                    <div class="mt-4 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Kind of post">
+                        @foreach (['all' => 'All', 'image' => 'Images', 'video' => 'Videos', 'article' => 'Articles'] as $key => $label)
+                            <button type="button" role="tab" @click="tab = '{{ $key }}'" :aria-selected="tab === '{{ $key }}'" class="tab">{{ $label }}</button>
                         @endforeach
-                    </ul>
+                    </div>
+
+                    @if ($posts->isEmpty())
+                        <p class="mt-8 text-center text-sm text-ink-600">No posts yet.</p>
+                    @else
+                        <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+                            @foreach ($posts as $post)
+                                <li x-show="tab === 'all' || tab === '{{ $post->type }}'" x-data="{ open: false }" class="min-w-0 overflow-hidden rounded-panel border border-ink-200 {{ $post->type === 'article' ? 'sm:col-span-2' : '' }}">
+                                    @if ($post->type === 'article')
+                                        <div class="p-4 text-sm">
+                                            <p class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">{{ $post->typeLabel() }}</p>
+                                            <h3 class="mt-1 break-words font-display text-base font-semibold text-ink-900">{{ $post->headline() }}</h3>
+                                            <div class="mt-2 whitespace-pre-line break-words leading-6 text-ink-800" :class="open || 'line-clamp-4'">{{ $post->body }}</div>
+                                            @if (mb_strlen((string) $post->body) > 220)<button type="button" class="mt-2 font-semibold text-brand-700 underline" @click="open = ! open" x-text="open ? 'Show less' : 'Read more'">Read more</button>@endif
+                                            <p class="mt-2 text-xs text-ink-500">{{ $post->published_at->diffForHumans() }}</p>
+                                        </div>
+                                    @else
+                                        <button type="button" @click="$dispatch('open-reel', @js(route('reels.show', $post)))" class="group block w-full text-start">
+                                            <span class="relative block aspect-square bg-ink-900">
+                                                @if ($post->coverUrl())<img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-strong group-hover:scale-[1.02]">@endif
+                                                @if ($post->hasVideo())<span class="absolute inset-0 m-auto flex size-12 items-center justify-center rounded-full bg-black/60 text-white"><x-ui.icon name="play" class="size-5" /><span class="sr-only">Play video</span></span>@endif
+                                            </span>
+                                            <span class="block p-3 text-sm">
+                                                <span class="block text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">{{ $post->typeLabel() }}</span>
+                                                <span class="block break-words font-medium text-ink-900">{{ $post->headline() }}</span>
+                                                <span class="mt-1 block text-xs text-ink-500">{{ $post->published_at->diffForHumans() }}</span>
+                                            </span>
+                                        </button>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p x-show="tab !== 'all' && ! $root.querySelector('li:not([style*=\'display: none\'])')" class="mt-8 text-center text-sm text-ink-600">Nothing here yet.</p>
+                    @endif
                 </section>
+                @if ($posts->isNotEmpty())<x-ui.reel-viewer />@endif
             @endif
 
             <div class="mt-6 flex items-center justify-between gap-3">

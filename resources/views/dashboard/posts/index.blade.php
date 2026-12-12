@@ -1,22 +1,27 @@
 <x-app-layout>
-    <x-slot name="header">Posts, reels and promos</x-slot>
+    <x-slot name="header">Service media activity</x-slot>
     <div class="page py-8">
         <x-flash />
-        <p class="mb-5 text-sm text-ink-600">For <strong class="text-ink-900">{{ $ad->title }}</strong>. Approved posts show on your listing page and in Latest activity on the home page. Reels, videos, service media posts and promos are all welcome. <a class="font-semibold text-brand-700 underline" href="{{ route('dashboard.ads.index') }}">Back to my listings</a></p>
+        <p class="mb-5 text-sm text-ink-600">For <strong class="text-ink-900">{{ $ad->title }}</strong>. Approved images, videos and articles show in Service Media Activity on your listing page and in Latest activity on the home page. <a class="font-semibold text-brand-700 underline" href="{{ route('dashboard.ads.index') }}">Back to my listings</a></p>
 
         <div class="grid gap-6 lg:grid-cols-5">
             <form method="post" action="{{ route('dashboard.posts.store', $ad) }}" enctype="multipart/form-data" class="panel space-y-4 p-5 lg:col-span-2 lg:self-start"
-                  x-data="{ type: @js(old('type', 'reel')) }">
+                  x-data="{ type: @js(old('type', 'image')) }">
                 @csrf
-                <x-ui.field name="type" label="What are you sharing?" type="select" :required="true" x-model="type">
-                    @foreach (\App\Models\ListingPost::TYPES as $value => $label)<option value="{{ $value }}" @selected(old('type', 'reel') === $value)>{{ $label }}</option>@endforeach
+                <x-ui.field name="type" label="Select media type" type="select" :required="true" x-model="type">
+                    @foreach (\App\Models\ListingPost::TYPES as $value => $label)<option value="{{ $value }}" @selected(old('type', 'image') === $value)>{{ $label }}s</option>@endforeach
                 </x-ui.field>
-                <x-ui.field name="body" label="What is new?" type="textarea" :required="true" maxlength="500" rows="3" />
-                <x-ui.field name="image" label="Photo" type="file" accept=".jpg,.jpeg,.png,.webp" help="JPG, PNG or WebP, up to 2 MB." />
-                <div x-show="type === 'reel' || type === 'video'">
-                    <x-ui.field name="video_url" label="Reel or video link" type="url" :required="false" :show-optional="false" help="YouTube or Instagram." placeholder="https://" />
+                <x-ui.field name="title" label="Title" :required="true" maxlength="150" :show-optional="false" placeholder="Give your post a title" />
+                <div x-show="type === 'image'">
+                    <x-ui.field name="image" label="Select image" type="file" accept=".jpg,.jpeg,.png,.webp" :show-optional="false" help="JPG, PNG or WebP, up to 2 MB. Best at 1080 × 1080 pixels." />
                 </div>
-                <x-ui.button type="submit" class="w-full">Submit for approval</x-ui.button>
+                <div x-show="type === 'video'">
+                    <x-ui.field name="video_url" label="Video link" type="url" :show-optional="false" help="A YouTube or Instagram link. Reels and Shorts work too." placeholder="https://" />
+                </div>
+                <div x-show="type === 'article'">
+                    <x-ui.field name="body" label="Article content" type="textarea" :show-optional="false" maxlength="5000" rows="6" />
+                </div>
+                <x-ui.button type="submit" class="w-full">Upload for approval</x-ui.button>
             </form>
 
             <div class="space-y-3 lg:col-span-3">
@@ -25,7 +30,7 @@
                         @if ($post->coverUrl())<img src="{{ $post->coverUrl() }}" alt="" class="size-20 shrink-0 rounded-control object-cover">@endif
                         <div class="min-w-0 flex-1">
                             <x-ui.badge>{{ $post->typeLabel() }}</x-ui.badge> <x-ui.badge :tone="['published' => 'verified', 'pending' => 'pending', 'rejected' => 'brand'][$post->status]">{{ ['published' => 'Live', 'pending' => 'In review', 'rejected' => 'Rejected'][$post->status] }}</x-ui.badge>
-                            <p class="mt-1 break-words">{{ $post->body }}</p>
+                            <p class="mt-1 break-words font-medium">{{ $post->headline() }}</p>
                             @if ($post->video_url)<a class="mt-1 block truncate text-brand-700 underline" href="{{ $post->video_url }}" target="_blank" rel="noopener nofollow">{{ $post->video_url }}</a>@endif
                         </div>
                         <form method="post" action="{{ route('dashboard.posts.destroy', [$ad, $post]) }}" x-data="confirmDelete()" @submit="press($event)" @keydown.escape="disarm()" @focusout="disarm()">
@@ -34,7 +39,7 @@
                         </form>
                     </article>
                 @empty
-                    <x-ui.empty-state title="No posts yet">Share a reel, a video, a service media post or a promo.</x-ui.empty-state>
+                    <x-ui.empty-state title="No posts yet">Share an image, a video or an article.</x-ui.empty-state>
                 @endforelse
                 {{ $posts->links() }}
             </div>

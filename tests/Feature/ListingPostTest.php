@@ -7,6 +7,8 @@ use App\Models\Country;
 use App\Models\ListingPost;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -26,7 +28,7 @@ class ListingPostTest extends TestCase
         $owner = User::factory()->create();
         $ad = $this->listing($owner);
 
-        $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'reel', 'body' => 'Fresh stock arrived', 'video_url' => 'https://youtube.com/shorts/abcdefghijk'])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'video', 'title' => 'Fresh stock arrived', 'video_url' => 'https://youtube.com/shorts/abcdefghijk'])->assertSessionHasNoErrors();
         $this->get('/')->assertDontSee('Fresh stock arrived');
         $this->get($ad->url())->assertDontSee('Fresh stock arrived');
 
@@ -36,7 +38,7 @@ class ListingPostTest extends TestCase
         $this->patch(route('admin.posts.update', ListingPost::sole()), ['status' => 'published']);
 
         $this->get('/')->assertSee('Fresh stock arrived')->assertSee($ad->url().'#updates', false);
-        $this->get($ad->url())->assertSee('https://www.youtube-nocookie.com/embed/abcdefghijk', false);
+        $this->get($ad->url())->assertSee('https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg', false);
 
         $ad->update(['status' => 'pending']);
         $this->get('/')->assertDontSee('Fresh stock arrived');
@@ -48,7 +50,7 @@ class ListingPostTest extends TestCase
         $post = ListingPost::factory()->for($ad)->create();
         $this->actingAs(User::factory()->create());
 
-        $this->post(route('dashboard.posts.store', $ad), ['type' => 'post', 'body' => 'Not mine'])->assertForbidden();
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'article', 'title' => 'Not mine', 'body' => 'Text'])->assertForbidden();
         $this->delete(route('dashboard.posts.destroy', [$ad, $post]))->assertForbidden();
         $this->patch(route('admin.posts.update', $post), ['status' => 'published'])->assertForbidden();
         $this->assertSame(1, ListingPost::count());
@@ -60,10 +62,10 @@ class ListingPostTest extends TestCase
         $first = $this->listing($owner);
         $second = $this->listing($owner);
         $stranger = $this->listing(User::factory()->create());
-        $clicked = ListingPost::factory()->published()->for($first)->create(['published_at' => now()->subDays(3)]);
-        $sameOwner = ListingPost::factory()->published()->for($second)->create(['published_at' => now()->subDays(2)]);
-        $other = ListingPost::factory()->published()->for($stranger)->create();
-        $unapproved = ListingPost::factory()->for($first)->create();
+        $clicked = ListingPost::factory()->published()->for($first)->create(['type' => 'video', 'published_at' => now()->subDays(3)]);
+        $sameOwner = ListingPost::factory()->published()->for($second)->create(['type' => 'video', 'published_at' => now()->subDays(2)]);
+        $other = ListingPost::factory()->published()->for($stranger)->create(['type' => 'video']);
+        $unapproved = ListingPost::factory()->for($first)->create(['type' => 'video']);
 
         $response = $this->getJson(route('reels.show', $clicked))->assertOk()->assertJsonPath('ownCount', 2);
 
@@ -78,7 +80,7 @@ class ListingPostTest extends TestCase
         $owner = User::factory()->create();
         $ad = $this->listing($owner);
 
-        $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'reel', 'body' => 'Hi', 'video_url' => 'https://example.com/reel/abc'])->assertSessionHasErrors('video_url');
+        $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'video', 'title' => 'Hi', 'video_url' => 'https://example.com/reel/abc'])->assertSessionHasErrors('video_url');
         $this->assertSame(0, ListingPost::count());
     }
 
@@ -88,43 +90,56 @@ class ListingPostTest extends TestCase
 
         foreach (['pro_standard', 'job', 'classified'] as $type) {
             $ad = $this->listing($owner, $type);
-            $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'post', 'body' => 'Nope'])->assertForbidden();
+            $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'article', 'title' => 'Nope', 'body' => 'Text'])->assertForbidden();
             $this->get(route('dashboard.posts.index', $ad))->assertForbidden();
-            ListingPost::factory()->published()->for($ad)->create(['body' => "Hidden {$type} post"]);
+            ListingPost::factory()->published()->for($ad)->create(['title' => "Hidden {$type} post"]);
             $this->get('/')->assertDontSee("Hidden {$type} post");
             $this->get($ad->url())->assertDontSee("Hidden {$type} post");
         }
 
         foreach (['sme', 'pro_premium'] as $type) {
             $ad = $this->listing($owner, $type);
-            $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'post', 'body' => "Allowed {$type} post"])->assertSessionHasNoErrors();
+            $this->actingAs($owner)->post(route('dashboard.posts.store', $ad), ['type' => 'article', 'title' => "Allowed {$type} post", 'body' => 'Text'])->assertSessionHasNoErrors();
             $this->assertSame(1, $ad->posts()->count());
         }
     }
 
-    public function test_every_post_type_is_accepted_and_only_approved_ones_show_on_home_and_the_members_page(): void
+    public function test_images_videos_and_articles_are_accepted_and_only_approved_ones_show_in_service_media_activity(): void
     {
+        Storage::fake('public');
         $owner = User::factory()->create();
         $ad = $this->listing($owner, 'pro_premium');
         $this->actingAs($owner);
 
-        $this->post(route('dashboard.posts.store', $ad), ['type' => 'reel', 'body' => 'A reel', 'video_url' => 'https://www.youtube.com/shorts/abcdefghijk'])->assertSessionHasNoErrors();
-        $this->post(route('dashboard.posts.store', $ad), ['type' => 'video', 'body' => 'A video', 'video_url' => 'https://www.youtube.com/watch?v=abcdefghijl'])->assertSessionHasNoErrors();
-        $this->post(route('dashboard.posts.store', $ad), ['type' => 'post', 'body' => 'A service media post'])->assertSessionHasNoErrors();
-        $this->post(route('dashboard.posts.store', $ad), ['type' => 'promo', 'body' => 'A promo'])->assertSessionHasNoErrors();
-        $this->post(route('dashboard.posts.store', $ad), ['type' => 'reel', 'body' => 'No link'])->assertSessionHasErrors('video_url');
-        $this->post(route('dashboard.posts.store', $ad), ['type' => 'story', 'body' => 'Bad type'])->assertSessionHasErrors('type');
-        $this->assertEqualsCanonicalizing(['reel', 'video', 'post', 'promo'], $ad->posts()->pluck('type')->all());
-        $this->assertNull($ad->posts()->where('type', 'promo')->first()->video_url);
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'video', 'title' => 'A video title', 'video_url' => 'https://www.youtube.com/shorts/abcdefghijk'])->assertSessionHasNoErrors();
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'image', 'title' => 'An image title', 'image' => UploadedFile::fake()->image('p.jpg', 1080, 1080)])->assertSessionHasNoErrors();
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'article', 'title' => 'An article title', 'body' => 'The article text'])->assertSessionHasNoErrors();
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'video', 'title' => 'No link'])->assertSessionHasErrors('video_url');
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'image', 'title' => 'No file'])->assertSessionHasErrors('image');
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'article', 'title' => 'No text'])->assertSessionHasErrors('body');
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'article', 'body' => 'No title'])->assertSessionHasErrors('title');
+        $this->post(route('dashboard.posts.store', $ad), ['type' => 'promo', 'title' => 'Old type', 'body' => 'x'])->assertSessionHasErrors('type');
+        $this->assertEqualsCanonicalizing(['video', 'image', 'article'], $ad->posts()->pluck('type')->all());
 
-        $this->get('/')->assertDontSee('A service media post')->assertDontSee('A promo');
-        $this->get($ad->url())->assertDontSee('A service media post')->assertDontSee('A promo');
+        $this->get('/')->assertDontSee('An article title');
+        $this->get($ad->url())->assertDontSee('An article title')->assertSee('Service Media Activity')->assertSee('No posts yet');
 
         ListingPost::query()->update(['status' => 'published', 'published_at' => now()]);
-        ListingPost::where('body', 'A reel')->update(['status' => 'rejected']);
+        ListingPost::where('title', 'A video title')->update(['status' => 'rejected']);
 
         foreach (['/', $ad->url()] as $page) {
-            $this->get($page)->assertSee('A video')->assertSee('A service media post')->assertSee('A promo')->assertSee('Service media post')->assertDontSee('A reel');
+            $this->get($page)->assertSee('An image title')->assertSee('An article title')->assertDontSee('A video title');
         }
+        $this->get($ad->url())->assertSee('Images')->assertSee('Videos')->assertSee('Articles')->assertSee('The article text');
+    }
+
+    public function test_the_viewer_skips_articles(): void
+    {
+        $ad = $this->listing(User::factory()->create());
+        $video = ListingPost::factory()->published()->for($ad)->create(['type' => 'video', 'video_url' => 'https://www.youtube.com/shorts/abcdefghijk']);
+        $article = ListingPost::factory()->published()->for($ad)->create(['type' => 'article']);
+
+        $this->getJson(route('reels.show', $article))->assertNotFound();
+        $this->assertSame([$video->id], array_column($this->getJson(route('reels.show', $video))->json('items'), 'id'));
     }
 }
