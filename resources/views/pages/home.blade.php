@@ -3,12 +3,23 @@
     $wireframe = ($layout ?? 'wireframe') === 'wireframe';
     $content = config('content');
     $slides = $content['slides'];
+    // Each tile: label, icon, link, badge, one-line description.
     $services = [
-        "API's and tools" => [['MAGAS SaaS', 'cpu', 'solutions', 'New'], ['VAT analysis', 'percent', 'solutions', null], ['GST analysis', 'percent', 'solutions', null], ['Mortgage calculator', 'calculator', 'solutions', null]],
-        'Advertising solutions' => [['Slider with hyperlink', 'layout', 'advertising-products#solutions', null], ['Splash page', 'layout', 'advertising-products#solutions', null], ['SEO and SMM', 'megaphone', 'advertising-products#solutions', null]],
+        "API's and tools" => [
+            ['MAGAS SaaS', 'cpu', 'solutions', 'New', 'Run your business on one platform'],
+            ['VAT analysis', 'receipt', 'solutions', null, 'Check VAT on your transactions'],
+            ['GST analysis', 'landmark', 'solutions', null, 'Understand your GST position'],
+            ['Mortgage calculator', 'mortgage', 'solutions', null, 'Estimate monthly repayments'],
+        ],
+        'Advertising solutions' => [
+            ['Slider with hyperlink', 'slider', 'advertising-products#solutions', null, 'A homepage banner that links out'],
+            ['Splash page', 'rocket', 'advertising-products#solutions', null, 'A full-screen welcome for visitors'],
+            ['SEO and SMM', 'trending', 'advertising-products#solutions', null, 'Get found and grow your audience'],
+        ],
         'Services à la carte' => [],   // shown as four category cards by the service picker below
-        'Service packages' => $packages->map(fn ($p) => [$p->name, 'box', 'services-packages/'.$p->slug, null])->all(),
+        'Service packages' => $packages->map(fn ($p) => [$p->name, 'layers', 'services-packages/'.$p->slug, null, 'A ready-made bundle of services'])->all(),
     ];
+    $serviceTabIcons = ["API's and tools" => 'cpu', 'Advertising solutions' => 'megaphone', 'Services à la carte' => 'sparkles', 'Service packages' => 'layers'];
     // Where "View more" leads for each tab, as on the live site.
     $viewMore = ["API's and tools" => url('solutions'), 'Advertising solutions' => url('advertising-products'), 'Services à la carte' => url('services-ala-cart'), 'Service packages' => url('services-packages')];
     $sectionGap = 'mt-6 scroll-mt-24 cv-auto';
@@ -201,7 +212,7 @@
         <x-ui.section-header title="Procure premium services" />
         <div class="mt-5 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Premium services">
             @foreach (array_keys($services) as $name)
-                <button type="button" role="tab" @click="tab = @js($name)" :aria-selected="tab === @js($name)" class="tab">{{ $name }}@if ($loop->first)<span class="ms-1.5 rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">New</span>@endif</button>
+                <button type="button" role="tab" @click="tab = @js($name)" :aria-selected="tab === @js($name)" class="tab"><x-ui.icon :name="$serviceTabIcons[$name]" class="me-1.5 size-4" />{{ $name }}@if ($loop->first)<span class="ms-1.5 rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">New</span>@endif</button>
             @endforeach
         </div>
         @foreach ($services as $name => $items)
@@ -210,14 +221,18 @@
                     <x-ui.service-picker mode="cards" :groups="$content['a_la_carte']" />
                 </div>
             @else
-                <ul x-show="tab === @js($name)" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="tabpanel" class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-5">
-                    @forelse ($items as [$label, $icon, $path, $badge])
-                        <li><a href="{{ url($path) }}" class="group flex w-28 flex-col items-center gap-2 text-center">
-                            <span class="relative flex size-[72px] items-center justify-center rounded-[18px] bg-ink-900 text-white transition-[transform,box-shadow,background-color] duration-200 ease-out-strong group-hover:-translate-y-1 group-hover:bg-brand-500 group-hover:shadow-[0_14px_24px_-12px_rgb(70_90_205/0.7)] group-active:scale-95"><x-ui.icon :name="$icon" class="size-8" />@if ($badge)<span class="absolute end-1 top-1 rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">{{ $badge }}</span>@endif</span>
-                            <span class="text-sm font-medium text-ink-800 transition-colors group-hover:text-brand-700">{{ $label }}</span>
+                <ul x-show="tab === @js($name)" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="tabpanel" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    @forelse ($items as [$label, $icon, $path, $badge, $blurb])
+                        <li><a href="{{ url($path) }}" class="group relative flex h-full items-center gap-4 rounded-panel border border-ink-200 bg-paper-raised p-4 text-start no-underline transition-[transform,box-shadow,border-color] duration-200 ease-out-strong hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-stamp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-[0.99]">
+                            <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors duration-200 group-hover:bg-brand-600 group-hover:text-white"><x-ui.icon :name="$icon" class="size-6" /></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-2"><span class="truncate font-display text-[0.95rem] font-semibold text-ink-900">{{ $label }}</span>@if ($badge)<span class="rounded-full bg-brand-500 px-1.5 text-[10px] font-semibold leading-4 text-white">{{ $badge }}</span>@endif</span>
+                                <span class="mt-0.5 block text-xs leading-5 text-ink-600">{{ $blurb }}</span>
+                            </span>
+                            <x-ui.icon name="arrow-right" class="size-4 shrink-0 text-ink-400 transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-brand-600" />
                         </a></li>
                     @empty
-                        <li class="text-sm text-ink-500">Nothing here yet.</li>
+                        <li class="text-sm text-ink-500 sm:col-span-2 lg:col-span-4">Nothing here yet.</li>
                     @endforelse
                 </ul>
             @endif

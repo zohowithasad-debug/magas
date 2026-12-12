@@ -49,5 +49,14 @@
     @case('facebook') <path d="M14 8h2.5V4.5H14A3.5 3.5 0 0010.5 8v2.5H8V14h2.5v6.5H14V14h2.5l.5-3.5h-3V8.5A.5.5 0 0114 8z"/> @break
     @case('youtube') <rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/> @break
     @case('whatsapp') <path d="M4 20l1.2-4A8 8 0 118 19zM9 9c0 3 3 6 6 6l1.2-1.5-2-1-1 .7a4 4 0 01-2-2l.7-1-1-2z"/> @break
+    @case('receipt') <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/> @break
+    @case('landmark') <path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/> @break
+    @case('mortgage') <path d="M3 11l9-8 9 8M5 10v10h14V10"/><circle cx="12" cy="14.5" r="2.5"/> @break
+    @case('slider') <rect x="3" y="5" width="18" height="11" rx="2"/><path d="M8 19h8M8 10l-2 1.5L8 13M16 10l2 1.5-2 1.5"/> @break
+    @case('rocket') <path d="M5 19c0-2 1-3 3-3M5 19c2 0 3-1 3-3M14 6c3-3 6-3 6-3s0 3-3 6l-5 5-3-3zM9 12l-4 1 2-3 3-1M12 15l-1 4 3-2 1-3"/> @break
+    @case('trending') <path d="M3 17l6-6 4 4 8-8M15 7h6v6"/> @break
+    @case('sparkles') <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/> @break
+    @case('compass') <circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/> @break
+    @case('layers') <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/> @break
 @endswitch
 </svg>
