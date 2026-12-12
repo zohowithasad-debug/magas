@@ -158,16 +158,33 @@
             </div>
         </div>
     @else
-        <ul class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {{-- Home page tab: one card per category. The first services show as chips, the rest open with "more". --}}
+        @php
+            $blurbs = ['Advisory' => 'Expert guidance for decisions that matter', 'Corporate services' => 'Set up, run and stay compliant', 'Capital' => 'Funding, listings and investor support', 'Technology' => 'Build and run your digital presence'];
+            $visible = 8;
+        @endphp
+        <ul class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             @foreach ($groups as $g => $items)
-                <li class="panel flex flex-col p-5 text-start">
-                    <h3 class="font-display text-display-sm"><a href="{{ url('services-ala-cart?type='.$loop->iteration) }}" class="flex items-center gap-2 text-ink-900 no-underline hover:text-brand-700"><span class="flex size-9 shrink-0 items-center justify-center rounded-panel bg-brand-50 text-brand-600"><x-ui.icon :name="$icons[$g] ?? 'briefcase'" class="size-5" /></span>{{ $g }}</a></h3>
-                    <ul class="mt-4 flex flex-wrap gap-2">
-                        @foreach ($items as $item)
-                            <li><button type="button" @click="selected = { name: @js($item), url: @js($landing[$g][$item]) }" :aria-pressed="selected && selected.name === @js($item)"
-                                    :class="selected && selected.name === @js($item) ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-200 bg-white text-ink-800 hover:border-brand-500 hover:text-brand-700'" class="{{ $chip }} !px-3 !py-1 !text-xs">{{ $item }}</button></li>
-                        @endforeach
-                    </ul>
+                <li class="flex" x-data="{ all: false }">
+                    <div class="flex w-full flex-col rounded-panel border border-ink-200 bg-paper-raised p-5 text-start transition-[box-shadow,border-color] duration-200 ease-out-strong hover:border-brand-300 hover:shadow-stamp">
+                        <a href="{{ url('services-ala-cart?type='.$loop->iteration) }}" class="group/head flex items-start gap-3 no-underline">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors duration-200 group-hover/head:bg-brand-600 group-hover/head:text-white"><x-ui.icon :name="$icons[$g] ?? 'briefcase'" class="size-5" /></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center justify-between gap-2"><span class="font-display text-display-sm text-ink-900 group-hover/head:text-brand-700">{{ $g }}</span><x-ui.icon name="arrow-right" class="size-4 shrink-0 text-ink-400 transition-[transform,color] duration-200 group-hover/head:translate-x-0.5 group-hover/head:text-brand-600" /></span>
+                                <span class="mt-0.5 block text-xs leading-5 text-ink-600">{{ $blurbs[$g] ?? '' }}</span>
+                            </span>
+                        </a>
+                        <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-ink-500">{{ count($items) }} services</p>
+                        <ul class="mt-2 flex flex-wrap gap-2">
+                            @foreach ($items as $item)
+                                <li @if ($loop->index >= $visible) x-show="all" x-cloak @endif><button type="button" @click="selected = { name: @js($item), url: @js($landing[$g][$item]) }" :aria-pressed="selected && selected.name === @js($item)"
+                                        :class="selected && selected.name === @js($item) ? 'border-brand-600 bg-brand-600 text-white shadow-stamp-brand' : 'border-ink-200 bg-white text-ink-800 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700'" class="rounded-full border px-3 py-1 text-xs font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out-strong active:scale-95 motion-reduce:transition-none">{{ $item }}</button></li>
+                            @endforeach
+                        </ul>
+                        @if (count($items) > $visible)
+                            <button type="button" @click="all = ! all" :aria-expanded="all" class="mt-3 self-start text-xs font-semibold text-brand-700 hover:text-brand-800"><span x-show="! all">Show {{ count($items) - $visible }} more</span><span x-show="all" x-cloak>Show fewer</span></button>
+                        @endif
+                    </div>
                 </li>
             @endforeach
         </ul>
@@ -175,11 +192,14 @@
 
     @if ($mode !== 'tabs')
     <div x-show="selected" x-cloak x-transition:enter="fade-enter" x-transition:enter-start="fade-hidden" x-transition:enter-end="opacity-100" role="status" aria-live="polite"
-         class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-ink-900 p-4 text-start text-white sm:px-6">
-        <p class="font-display text-display-sm text-white"><span class="text-ink-300">Selected:</span> <span x-text="selected && selected.name"></span></p>
+         class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-gradient-to-br from-ink-900 to-brand-700 p-4 text-start text-white shadow-stamp sm:px-6">
+        <div class="min-w-0">
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand-100">You picked</p>
+            <p class="truncate font-display text-display-sm text-white" x-text="selected && selected.name"></p>
+        </div>
         <div class="flex flex-wrap gap-2">
             <a x-show="selected && selected.url" :href="selected && selected.url" class="btn btn-secondary btn-sm !border-white/40 !bg-transparent !text-white hover:!bg-white/10">Learn more</a>
-            <button type="button" class="btn btn-primary" @click="$dispatch('open-inquiry', { service: selected.name })">Inquire now</button>
+            <button type="button" class="btn btn-primary" @click="$dispatch('open-inquiry', { service: selected.name })">Inquire now <x-ui.icon name="arrow-right" class="size-4" /></button>
         </div>
     </div>
     @endif
