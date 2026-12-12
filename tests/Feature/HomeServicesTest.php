@@ -180,7 +180,7 @@ class HomeServicesTest extends TestCase
         $section = $this->section($html, 'advertising');
 
         $this->assertStringContainsString('data-featured-product', $section);
-        $this->assertStringContainsString('Best selling services and products', $section);
+        $this->assertStringContainsString('Best Selling Products', $section);
         $this->assertStringContainsString('href="'.url('landing/sme').'" data-featured-product', $section);
         $this->assertStringContainsString('href="'.url('landing/premium').'" data-featured-product', $section);
         $this->assertStringContainsString('$199', $section);                                                   // the price comes from the product data
