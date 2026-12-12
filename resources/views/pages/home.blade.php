@@ -290,17 +290,18 @@
                 </div>
                 <p class="mt-4 text-center"><x-ui.button variant="secondary" size="sm" :href="url($path)">View more</x-ui.button></p>
             </div>
+
+            {{-- Between the Premium and Standard rows: what PRO Premium members have shared lately. --}}
+            @if ($label === 'PRO Premium' && $premiumActivity->isNotEmpty())
+                <div id="premium-activity" class="mt-8">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-3">
+                        <h3 class="flex items-center gap-2 font-display text-display-sm"><x-ui.icon name="play" class="size-5 text-brand-600" />Latest from PRO Premium members</h3>
+                    </div>
+                    <div class="mt-4"><x-ui.activity-row :posts="$premiumActivity" label="Latest images, videos and articles from PRO Premium members" /></div>
+                </div>
+            @endif
         @endforeach
 
-        {{-- What PRO Premium members have shared lately, so a visitor sees the people behind the profiles. --}}
-        @if ($premiumActivity->isNotEmpty())
-            <div id="premium-activity" class="mt-10">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 pb-3">
-                    <h3 class="flex items-center gap-2 font-display text-display-sm"><x-ui.icon name="play" class="size-5 text-brand-600" />Latest from PRO Premium members</h3>
-                </div>
-                <div class="mt-4"><x-ui.activity-row :posts="$premiumActivity" label="Latest images, videos and articles from PRO Premium members" /></div>
-            </div>
-        @endif
     </section>
 
     {{-- 7. Latest opportunities and classifieds --}}
