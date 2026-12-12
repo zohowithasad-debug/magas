@@ -178,7 +178,7 @@
                         <span class="flex items-center gap-4">
                             <span class="flex size-12 shrink-0 items-center justify-center rounded-panel bg-white/15 text-white"><x-ui.icon :name="$icon" class="size-6" /></span>
                             <span class="block">
-                                <span class="block text-xs font-semibold uppercase tracking-wider text-brand-100">Featured product</span>
+                                <span class="block text-xs font-semibold uppercase tracking-wider text-brand-100">Best selling services and products</span>
                                 <span class="mt-0.5 block font-display text-display-sm text-white">{{ $label }}</span>
                                 <span class="mt-0.5 block max-w-prose text-sm leading-6 text-ink-100">{{ $tip[1] }}</span>
                             </span>

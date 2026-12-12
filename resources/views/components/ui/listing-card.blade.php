@@ -44,7 +44,12 @@
     </div>
 @else
     <x-ui.card :href="$ad->url()" lift class="flex h-full flex-col">
-        <div class="flex items-center gap-2">@if ($ad->is_featured)<x-ui.badge tone="brand">Featured</x-ui.badge>@endif<x-ui.badge>{{ $ad->typeLabel() }}</x-ui.badge></div>
+        {{-- Tags are solid and uppercase so a visitor can tell featured, classified and job posts apart at a glance. --}}
+        @php $tagBase = 'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide'; @endphp
+        <div class="flex flex-wrap items-center gap-2">
+            @if ($ad->is_featured)<span class="{{ $tagBase }} bg-brand-600 text-white shadow-sm"><x-ui.icon name="award" class="size-3.5" />Featured</span>@endif
+            <span class="{{ $tagBase }} {{ $ad->type === 'job' ? 'bg-verified text-white' : 'bg-ink-900 text-white' }}">{{ $ad->typeLabel() }}</span>
+        </div>
         <h3 class="mt-2 font-display text-display-sm">{{ $ad->title }}</h3>
         <p class="mt-2 line-clamp-3 text-sm text-ink-700">{{ $ad->description }}</p>
         <x-ui.updated-at :at="$ad->updated_at" class="mt-2 block" />
