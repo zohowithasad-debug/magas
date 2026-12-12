@@ -16,6 +16,7 @@ class ListingPostFactory extends Factory
     public function definition(): array
     {
         return [
+            'type' => 'post',
             'body' => fake()->sentence(),
             'status' => 'pending',
         ];

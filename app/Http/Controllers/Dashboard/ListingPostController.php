@@ -8,6 +8,7 @@ use App\Models\ListingPost;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ListingPostController extends Controller
@@ -24,23 +25,27 @@ class ListingPostController extends Controller
         $this->authorizeOwner($request, $ad);
 
         $data = $request->validate([
+            'type' => ['required', Rule::in(array_keys(ListingPost::TYPES))],
             'body' => 'required|string|max:500',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:max_width=5000,max_height=5000',
-            'video_url' => ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, Closure $fail): void {
+            'video_url' => ['nullable', 'required_if:type,reel,video', 'string', 'max:255', function (string $attribute, mixed $value, Closure $fail): void {
                 if (! preg_match(ListingPost::YOUTUBE_PATTERN, $value) && ! preg_match(ListingPost::INSTAGRAM_PATTERN, $value)) {
                     $fail('Paste a YouTube or Instagram reel link, starting with https://');
                 }
             }],
         ]);
 
+        $hasVideo = in_array($data['type'], ['reel', 'video'], true);
+
         $ad->posts()->create([
+            'type' => $data['type'],
             'body' => $data['body'],
-            'video_url' => $data['video_url'] ?? null,
+            'video_url' => $hasVideo ? $data['video_url'] : null,
             'image' => $request->file('image')?->store('posts', 'public'),
             'status' => 'pending',
         ]);
 
-        return back()->with('status', 'Post submitted. It will appear once approved.');
+        return back()->with('status', $data['type'] === 'reel' ? 'Reel submitted. It will appear once approved.' : 'Submitted. It will appear once approved.');
     }
 
     public function destroy(Request $request, Ad $ad, ListingPost $post): RedirectResponse
@@ -54,6 +59,6 @@ class ListingPostController extends Controller
 
     private function authorizeOwner(Request $request, Ad $ad): void
     {
-        abort_unless($ad->user_id === $request->user()->id, 403);
+        abort_unless($ad->user_id === $request->user()->id && $ad->canPost(), 403);
     }
 }

@@ -67,6 +67,14 @@ class Ad extends Model
         'pro_standard' => 'PRO Standard', 'pro_premium' => 'PRO Premium',
     ];
 
+    /** Only SME and PRO Premium members publish posts, reels and promos. Standard members and job seekers do not. */
+    public const POSTING_TYPES = ['sme', 'pro_premium'];
+
+    public function canPost(): bool
+    {
+        return in_array($this->type, self::POSTING_TYPES, true);
+    }
+
     /** SME listings are a paid product; the others are free. */
     public function requiresPayment(): bool
     {

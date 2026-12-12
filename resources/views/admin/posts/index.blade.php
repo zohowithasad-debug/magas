@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Posts and reels</x-slot>
+    <x-slot name="header">Posts, reels and promos</x-slot>
     <div class="page py-8">
         <x-flash />
         <div class="mb-5 flex flex-wrap gap-2 text-sm">
@@ -13,7 +13,7 @@
                 <article class="panel flex flex-wrap items-start gap-4 p-5 text-sm">
                     @if ($post->coverUrl())<img src="{{ $post->coverUrl() }}" alt="" class="size-24 shrink-0 rounded-control object-cover">@endif
                     <div class="min-w-0 flex-1">
-                        <p class="font-semibold text-ink-900">{{ $post->ad->title }}</p>
+                        <p class="font-semibold text-ink-900">{{ $post->ad->title }} <x-ui.badge>{{ $post->typeLabel() }}</x-ui.badge></p>
                         <p class="text-xs text-ink-500">{{ $post->created_at->diffForHumans() }}</p>
                         <p class="mt-2 max-w-prose break-words">{{ $post->body }}</p>
                         @if ($post->video_url)<a class="mt-1 block break-all text-brand-700 underline" href="{{ $post->video_url }}" target="_blank" rel="noopener nofollow">{{ $post->video_url }}</a>@endif

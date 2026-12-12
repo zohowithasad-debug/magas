@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-/** A short update (text, photo or reel link) that a listing owner publishes under their listing. */
+/** An update (reel, video, service media post or promo) that an SME or PRO Premium member publishes under their listing. */
 class ListingPost extends Model
 {
     /** @use HasFactory<ListingPostFactory> */
@@ -19,6 +19,9 @@ class ListingPost extends Model
     public const YOUTUBE_PATTERN = '~^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?v=|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})(?:[?&/#]\S*)?$~';
 
     public const INSTAGRAM_PATTERN = '~^https://(?:www\.)?instagram\.com/(?:reel|p)/([A-Za-z0-9_-]+)(?:[?/#]\S*)?$~';
+
+    /** What a member can post. Reels and videos need a link; posts and promos are text with an optional photo. */
+    public const TYPES = ['reel' => 'Reel', 'video' => 'Video', 'post' => 'Service media post', 'promo' => 'Promo'];
 
     protected $guarded = [];
 
@@ -30,10 +33,21 @@ class ListingPost extends Model
         return $this->belongsTo(Ad::class);
     }
 
-    /** Approved posts whose listing is itself live. */
+    /** Approved posts whose listing is live and is an SME or PRO Premium listing. */
     public function scopeLive(Builder $query): Builder
     {
-        return $query->where('status', 'published')->whereHas('ad', fn (Builder $ad) => $ad->where('status', 'published'));
+        return $query->where('status', 'published')
+            ->whereHas('ad', fn (Builder $ad) => $ad->where('status', 'published')->whereIn('type', Ad::POSTING_TYPES));
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type] ?? 'Post';
+    }
+
+    public function hasVideo(): bool
+    {
+        return $this->embedUrl() !== null;
     }
 
     public function youtubeId(): ?string

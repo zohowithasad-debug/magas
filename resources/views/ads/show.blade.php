@@ -83,7 +83,7 @@
 
             @if ($posts->isNotEmpty())
                 <section id="updates" class="panel mt-6 scroll-mt-24 p-6">
-                    <h2 class="text-display-sm">Posts and reels</h2>
+                    <h2 class="text-display-sm">Latest posts, reels and promos</h2>
                     <ul class="mt-4 grid gap-4 sm:grid-cols-2">
                         @foreach ($posts as $post)
                             <li class="min-w-0 overflow-hidden rounded-panel border border-ink-200">
@@ -93,6 +93,7 @@
                                     <img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="aspect-video w-full object-cover">
                                 @endif
                                 <div class="p-3 text-sm">
+                                    <p class="text-[0.65rem] font-semibold uppercase tracking-wider text-ink-500">{{ $post->typeLabel() }}</p>
                                     <p class="break-words text-ink-800">{{ $post->body }}</p>
                                     <p class="mt-1 text-xs text-ink-500">{{ $post->published_at->diffForHumans() }}</p>
                                 </div>
