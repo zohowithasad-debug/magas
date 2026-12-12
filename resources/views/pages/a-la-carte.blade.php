@@ -7,23 +7,23 @@
 <x-public-layout title="Services à la carte" description="Pick a business service, from advisory and corporate services to capital and technology, and send an inquiry. We connect you with a provider.">
     <x-ui.breadcrumb :items="[['Home', url('/')], ['Services à la carte', null]]" />
 
-    {{-- Hero --}}
-    <section class="hero-surface relative overflow-hidden rounded-panel border border-ink-200 p-6 sm:p-10">
-        <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+    {{-- Hero: kept short so the picker is in view without scrolling --}}
+    <section class="hero-surface relative overflow-hidden rounded-panel border border-ink-200 px-6 py-6 sm:px-8">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
                 <p class="inline-flex rounded-full border border-ink-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700">Pay only for what you need</p>
-                <h1 class="mt-4 max-w-2xl text-display-lg">Services à la carte</h1>
-                <p class="mt-3 max-w-2xl leading-7 text-ink-800">From advisory and corporate services to capital and technology, pick the service you need and send an inquiry. We connect you with a provider in India or the GCC.</p>
+                <h1 class="mt-3 max-w-2xl text-display-lg">Services à la carte</h1>
+                <p class="mt-2 max-w-2xl leading-7 text-ink-800">Pick the service you need and send an inquiry. We connect you with a provider in India or the GCC.</p>
             </div>
-            <dl class="grid grid-cols-3 gap-3 text-center lg:min-w-[22rem]">
-                <div class="rounded-panel border border-ink-200 bg-white/80 p-4"><dt class="text-xs text-ink-600">Categories</dt><dd class="font-display text-display-md text-ink-900">{{ count($catalogue) }}</dd></div>
-                <div class="rounded-panel border border-ink-200 bg-white/80 p-4"><dt class="text-xs text-ink-600">Services</dt><dd class="font-display text-display-md text-ink-900">{{ $total }}</dd></div>
-                <div class="rounded-panel border border-ink-200 bg-white/80 p-4"><dt class="text-xs text-ink-600">Since</dt><dd class="font-display text-display-md text-ink-900">2010</dd></div>
+            <dl class="flex shrink-0 gap-6 text-center md:gap-8">
+                <div><dd class="font-display text-display-md text-ink-900">{{ count($catalogue) }}</dd><dt class="text-xs text-ink-600">Categories</dt></div>
+                <div><dd class="font-display text-display-md text-ink-900">{{ $total }}</dd><dt class="text-xs text-ink-600">Services</dt></div>
+                <div><dd class="font-display text-display-md text-ink-900">2010</dd><dt class="text-xs text-ink-600">Since</dt></div>
             </dl>
         </div>
     </section>
 
-    <section class="mt-8" aria-label="Pick a service">
+    <section class="mt-6" aria-label="Pick a service">
         <x-ui.service-picker :catalogue="$catalogue" :details="$details" :active="$active" />
     </section>
 

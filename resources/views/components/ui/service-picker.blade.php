@@ -62,12 +62,12 @@
      } }" @keydown.window="if ($event.key === '/' && ! $event.metaKey && ! $event.ctrlKey && ! ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { $event.preventDefault(); $refs.search && $refs.search.focus(); }">
     @if ($mode === 'tabs')
         {{-- Category cards: they work as tabs, and a search box narrows every service at once --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 1</p>
-                <h2 class="font-display text-display-md text-ink-900">Choose a category</h2>
+                <h2 class="font-display text-display-md text-ink-900">Find your service</h2>
+                <p class="text-sm text-ink-600">Choose a category, pick a service, then send your inquiry.</p>
             </div>
-            <label class="relative block sm:w-80">
+            <label class="relative block sm:w-96">
                 <span class="sr-only">Search all services</span>
                 <x-ui.icon name="search" class="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-500" />
                 <input type="search" x-ref="search" x-model="q" @keydown.enter.prevent="pickFirstMatch()" @keydown.escape="q = ''" placeholder="Search all {{ count($entries) }} services" class="field !ps-10 !pe-16 [&::-webkit-search-cancel-button]:hidden" autocomplete="off" enterkeyhint="search">
@@ -76,29 +76,24 @@
                 <span class="sr-only" role="status" aria-live="polite" x-text="q ? matches + (matches === 1 ? ' service found' : ' services found') : ''"></span>
             </label>
         </div>
-        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Service categories" @keydown.arrow-right.prevent="moveTab(1)" @keydown.arrow-left.prevent="moveTab(-1)">
-            @foreach ($names as $g)
-                @php
-                    $count = collect($catalogue[$g])->flatten()->count();
-                    $sample = collect($catalogue[$g])->flatten()->take(3)->implode(', ');
-                @endphp
-                <button type="button" role="tab" id="category-tab-{{ $loop->index }}" @click="openCategory(@js($g))" :aria-selected="tab === @js($g) && ! q" :tabindex="tab === @js($g) ? 0 : -1"
-                        :class="tab === @js($g) && ! q ? 'border-brand-500 bg-ink-900 text-white shadow-stamp-brand' : 'border-ink-200 bg-white text-ink-900 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-stamp'"
-                        class="group flex flex-col gap-3 rounded-panel border p-4 text-start transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out-strong active:scale-[0.98] motion-reduce:transition-none">
-                    <span class="flex items-center justify-between">
-                        <span :class="tab === @js($g) && ! q ? 'bg-white/15 text-white' : 'bg-brand-50 text-brand-600'" class="flex size-10 items-center justify-center rounded-panel transition-colors duration-200"><x-ui.icon :name="$icons[$g] ?? 'briefcase'" class="size-5" /></span>
-                        <span :class="tab === @js($g) && ! q ? 'bg-white/15 text-white' : 'bg-ink-100 text-ink-700'" class="rounded-full px-2.5 py-0.5 text-xs font-semibold" aria-label="{{ $count }} services">{{ $count }} services</span>
-                    </span>
-                    <span class="font-display text-display-sm">{{ $g }}</span>
-                    <span :class="tab === @js($g) && ! q ? 'text-ink-300' : 'text-ink-600'" class="line-clamp-2 text-xs leading-5">{{ $sample }} and more</span>
-                </button>
-            @endforeach
-        </div>
+        <div class="mt-6 grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)_22rem] lg:items-start">
+            <div class="flex gap-2 relative overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:self-start lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Service categories" aria-orientation="vertical" @keydown.arrow-right.prevent="moveTab(1)" @keydown.arrow-left.prevent="moveTab(-1)" @keydown.arrow-down.prevent="moveTab(1)" @keydown.arrow-up.prevent="moveTab(-1)">
+                @foreach ($names as $g)
+                    @php $count = collect($catalogue[$g])->flatten()->count(); @endphp
+                    <button type="button" role="tab" id="category-tab-{{ $loop->index }}" @click="openCategory(@js($g))" :aria-selected="tab === @js($g) && ! q" :tabindex="tab === @js($g) ? 0 : -1"
+                            :class="tab === @js($g) && ! q ? 'border-brand-600 bg-ink-900 text-white shadow-stamp-brand' : 'border-ink-200 bg-white text-ink-900 hover:border-brand-500 hover:bg-brand-50'"
+                            class="group flex shrink-0 items-center gap-3 rounded-panel border px-4 py-3 text-start transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out-strong active:scale-[0.98] motion-reduce:transition-none lg:w-full">
+                        <span :class="tab === @js($g) && ! q ? 'bg-white/15 text-white' : 'bg-brand-50 text-brand-600'" class="flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-200"><x-ui.icon :name="$icons[$g] ?? 'briefcase'" class="size-5" /></span>
+                        <span class="min-w-0">
+                            <span class="block whitespace-nowrap font-display text-[0.95rem] font-semibold lg:whitespace-normal">{{ $g }}</span>
+                            <span :class="tab === @js($g) && ! q ? 'text-ink-300' : 'text-ink-600'" class="block whitespace-nowrap text-xs">{{ $count }} services</span>
+                        </span>
+                    </button>
+                @endforeach
+            </div>
 
-        <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div id="step-2" class="scroll-mt-24">
-                <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">Step 2</p>
-                <h2 class="mb-4 font-display text-display-md text-ink-900"><span x-show="! q">Pick a service</span><span x-show="q" x-cloak>Results for &ldquo;<span x-text="q"></span>&rdquo; <span class="ms-1 text-base font-normal text-ink-600" x-text="'(' + matches + ')'"></span></span></h2>
+                <h2 class="mb-3 font-display text-display-sm text-ink-900"><span x-show="! q">Choose a service</span><span x-show="q" x-cloak>Results for &ldquo;<span x-text="q"></span>&rdquo; <span class="ms-1 text-base font-normal text-ink-600" x-text="'(' + matches + ')'"></span></span></h2>
                 <div x-show="q && matches === 0" x-cloak class="panel p-8 text-center">
                     <p class="font-display text-display-sm text-ink-900">No service matches that.</p>
                     <p class="mt-1 text-sm text-ink-600">Tell us what you need and we will find a provider.</p>
