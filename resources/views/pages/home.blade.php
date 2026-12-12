@@ -519,13 +519,6 @@
 
     @unless ($wireframe)</div>@endunless
 
-    {{-- Review aid: flip between the two home page layouts. Remove once the client has decided. --}}
-    <nav aria-label="Compare home page layouts" class="fixed bottom-20 end-4 z-40 hidden items-center gap-1 rounded-full border border-ink-200 bg-white/90 p-1 text-xs shadow-stamp backdrop-blur-xl md:flex">
-        <span class="px-2 font-semibold text-ink-500">Layout</span>
-        <a href="{{ route('home.classic') }}" @if (! $wireframe) aria-current="page" @endif class="rounded-full px-3 py-1.5 font-semibold no-underline {{ $wireframe ? 'text-ink-800 hover:bg-ink-100' : 'bg-brand-500 text-white' }}">A &middot; Single column</a>
-        <a href="{{ route('home') }}" @if ($wireframe) aria-current="page" @endif class="rounded-full px-3 py-1.5 font-semibold no-underline {{ $wireframe ? 'bg-brand-500 text-white' : 'text-ink-800 hover:bg-ink-100' }}">B &middot; Wireframe</a>
-    </nav>
-
     {{-- Floating section menu: jumps to each home section and highlights the one in view. --}}
     @php($jumps = ['advertising' => 'Products', 'professionalServices' => 'Services', 'latest' => "SME's", 'featured' => "PRO's", 'classifieds' => 'Opportunities', 'insights' => 'Insights', 'blog' => 'Blogs', 'network' => 'Elite Network'])
     <x-ui.jump-menu :items="$jumps" />

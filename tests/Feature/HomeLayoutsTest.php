@@ -117,18 +117,11 @@ class HomeLayoutsTest extends TestCase
         $this->assertStringNotContainsString('home-classic', $this->get('/sitemap.xml')->assertOk()->getContent());
     }
 
-    public function test_each_layout_links_to_the_other_so_they_can_be_compared(): void
+    public function test_the_layout_switcher_is_not_shown_to_visitors(): void
     {
-        $home = $this->get('/')->assertOk()->getContent();
-        $classic = $this->get('/home-classic')->assertOk()->getContent();
-
-        foreach ([$home, $classic] as $html) {
-            preg_match('#<nav aria-label="Compare home page layouts".*?</nav>#s', $html, $nav);
-            $this->assertStringContainsString(route('home.classic'), $nav[0]);
-            $this->assertStringContainsString(route('home'), $nav[0]);
+        foreach (['/', '/home-classic'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('Compare home page layouts', false)->assertDontSee('Single column', false);
         }
-        $this->assertMatchesRegularExpression('#href="'.preg_quote(route('home'), '#').'"\s+aria-current="page"#', $home);
-        $this->assertMatchesRegularExpression('#href="'.preg_quote(route('home.classic'), '#').'"\s+aria-current="page"#', $classic);
     }
 
     public function test_the_classic_page_keeps_working_for_everything_the_home_page_loads(): void
