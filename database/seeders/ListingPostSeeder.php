@@ -52,5 +52,20 @@ class ListingPostSeeder extends Seeder
                 ListingPost::create(['ad_id' => $ad->id, 'type' => $type, 'title' => $title, 'body' => $body, 'image' => $image, 'status' => 'published', 'published_at' => now()->subHours($hours)]);
             }
         }
+
+        // PRO Premium members, for the strip under Featured PRO's on the home page.
+        $premium = Ad::published()->where('type', 'pro_premium')->latest('updated_at')->take(3)->get();
+        $premiumPosts = [
+            ['video', 'Quick tip: how I prepare a client proposal', null, 'https://www.youtube.com/shorts/PbWV0cKJibM', 3, null],
+            ['image', 'Our team at this week\'s client workshop', 'images/demo/pro-1.svg', null, 6, null],
+            ['article', 'Three lessons from ten years of freelancing', null, null, 9, "Clear scope, honest timelines and regular updates have kept clients coming back.\n\nI share each project plan in writing before work starts, so there are no surprises for anyone."],
+            ['video', 'Behind the scenes of a branding project', null, 'https://www.youtube.com/shorts/XfxHtu6ZtfM', 13, null],
+            ['image', 'New portfolio piece: annual report design', 'images/demo/pro-2.svg', null, 18, null],
+        ];
+        foreach ($premiumPosts as $i => [$type, $title, $image, $url, $hours, $body]) {
+            if ($ad = $premium->get($i % max($premium->count(), 1))) {
+                ListingPost::create(['ad_id' => $ad->id, 'type' => $type, 'title' => $title, 'body' => $body, 'image' => $image, 'video_url' => $url, 'status' => 'published', 'published_at' => now()->subHours($hours)]);
+            }
+        }
     }
 }

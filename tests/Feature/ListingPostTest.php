@@ -142,4 +142,21 @@ class ListingPostTest extends TestCase
         $this->getJson(route('reels.show', $article))->assertNotFound();
         $this->assertSame([$video->id], array_column($this->getJson(route('reels.show', $video))->json('items'), 'id'));
     }
+
+    public function test_pro_premium_activity_shows_under_featured_pros_on_the_home_page(): void
+    {
+        $premium = $this->listing(User::factory()->create(), 'pro_premium');
+        $sme = $this->listing(User::factory()->create(), 'sme');
+        ListingPost::factory()->published()->for($premium)->create(['title' => 'Premium member news']);
+        ListingPost::factory()->published()->for($sme)->create(['title' => 'Business owner news']);
+        ListingPost::factory()->for($premium)->create(['title' => 'Waiting for approval']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertSame(1, preg_match('#<div id="premium-activity".*?</ul>#s', $html, $strip));
+
+        $this->assertStringContainsString('Premium member news', $strip[0]);
+        $this->assertStringNotContainsString('Business owner news', $strip[0]);
+        $this->assertStringNotContainsString('Waiting for approval', $html);
+        $this->assertStringContainsString('Business owner news', $html);   // still in Latest activity
+    }
 }
