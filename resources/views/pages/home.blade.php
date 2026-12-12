@@ -162,27 +162,37 @@
             @endforeach
         </ul>
 
-        {{-- Featured product: MAGAS promotes one of its own products here. Change which one in config/magas.php ('featured_product'). --}}
+        {{-- Featured products: MAGAS promotes its own products here for quick purchase. Change which ones in config/magas.php ('featured_product'). --}}
         @php
-            $featuredTile = collect($tiles)->firstWhere(0, config('magas.featured_product', 'SMEs'));
-            $featuredTip = $featuredTile ? $tips[$featuredTile[0]] : null;
-            $featuredProduct = $featuredTip && $featuredTip[0] ? collect($content['products'])->firstWhere('name', $featuredTip[0]) : null;
+            $featured = collect((array) config('magas.featured_product', 'SMEs'))->map(fn ($name) => collect($tiles)->firstWhere(0, $name))->filter()->values();
+            $paired = $featured->count() > 1;
         @endphp
-        @if ($featuredTile)
-            <a href="{{ url($featuredTile[2]) }}" data-featured-product class="group mt-5 flex flex-col gap-4 rounded-panel bg-gradient-to-r from-ink-900 to-brand-700 p-5 text-white no-underline shadow-stamp-brand transition-transform duration-200 ease-out-strong hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <span class="flex items-center gap-4">
-                    <span class="flex size-12 shrink-0 items-center justify-center rounded-panel bg-white/15 text-white"><x-ui.icon :name="$featuredTile[1]" class="size-6" /></span>
-                    <span class="block">
-                        <span class="block text-xs font-semibold uppercase tracking-wider text-brand-100">Featured product</span>
-                        <span class="mt-0.5 block font-display text-display-sm text-white">{{ $featuredTip[0] ?? $featuredTile[0] }}</span>
-                        <span class="mt-0.5 block max-w-prose text-sm leading-6 text-ink-100">{{ $featuredTip[1] }}</span>
-                    </span>
-                </span>
-                <span class="flex shrink-0 flex-wrap items-center gap-3">
-                    @if ($featuredProduct)<span class="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">{{ $featuredProduct['price'] }}@if ($featuredProduct['note']) <span class="ms-1 font-normal text-ink-200">{{ $featuredProduct['note'] }}</span>@endif</span>@endif
-                    <span class="btn btn-primary">Advertise now <x-ui.icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" /></span>
-                </span>
-            </a>
+        @if ($featured->isNotEmpty())
+            <div class="mt-5 grid gap-4 {{ $paired ? 'lg:grid-cols-2' : '' }}">
+                @foreach ($featured as [$label, $icon, $path])
+                    @php
+                        $tip = $tips[$label];
+                        $product = $tip[0] ? collect($content['products'])->firstWhere('name', $tip[0]) : null;
+                    @endphp
+                    <a href="{{ url($path) }}" data-featured-product class="group flex flex-col gap-4 rounded-panel bg-gradient-to-r from-ink-900 to-brand-700 p-5 text-white no-underline shadow-stamp-brand transition-transform duration-200 ease-out-strong hover:-translate-y-0.5 sm:px-6 {{ $paired ? 'justify-between' : 'sm:flex-row sm:items-center sm:justify-between' }}">
+                        <span class="flex items-center gap-4">
+                            <span class="flex size-12 shrink-0 items-center justify-center rounded-panel bg-white/15 text-white"><x-ui.icon :name="$icon" class="size-6" /></span>
+                            <span class="block">
+                                <span class="block text-xs font-semibold uppercase tracking-wider text-brand-100">Featured product</span>
+                                <span class="mt-0.5 block font-display text-display-sm text-white">{{ $label }}</span>
+                                <span class="mt-0.5 block max-w-prose text-sm leading-6 text-ink-100">{{ $tip[1] }}</span>
+                            </span>
+                        </span>
+                        <span class="flex shrink-0 flex-wrap items-center justify-between gap-3">
+                            <span class="flex flex-wrap items-center gap-2">
+                                @if ($product)<span class="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">{{ $product['price'] }}@if ($product['note']) <span class="ms-1 font-normal text-ink-200">{{ $product['note'] }}</span>@endif</span>@endif
+                                @if (! empty($tip[2]))<span class="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">{{ $tip[2] }}</span>@endif
+                            </span>
+                            <span class="btn btn-primary">Advertise now <x-ui.icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" /></span>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
         @endif
     </section>
 

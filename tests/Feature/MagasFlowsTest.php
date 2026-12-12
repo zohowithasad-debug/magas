@@ -601,6 +601,7 @@ class MagasFlowsTest extends TestCase
         $this->assertSame(4, substr_count($strip, '<select'));                    // service type, industry, country, location
         $this->assertStringContainsString('Find service provider', $strip);
         $withoutHoverCards = preg_replace('#<a id="tile-tip-\d".*?</a>\s*</div>\s*</li>#s', '', $html);   // the product tiles' hover cards say who each product is for
+        $withoutHoverCards = preg_replace('#<a [^>]*data-featured-product.*?</a>#s', '', $withoutHoverCards);   // so do the featured product adverts
         foreach (['Service spotlight', 'Watch the MAGAS video', 'clients in the MAGAS Network', 'Businesses', 'Professionals'] as $extra) {
             $this->assertStringNotContainsString($extra, $withoutHoverCards, "'$extra' is not part of the live site's skeleton");
         }
